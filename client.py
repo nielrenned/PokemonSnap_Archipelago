@@ -404,6 +404,10 @@ class PokemonSnapClient:
             (addr.POKEMON_PIC_COUNT, [pokemon_pic_count], "u32"),
             (addr.SIGN_PIC_COUNT, [sign_pic_count], "u32"),
             (addr.REPORT_SCORE_TOTAL, [report_score], "u32"),
+            (addr.POKEMON_PIC_GOAL, [ctx.slot_data['pokemon_required'] if ctx.slot_data['goal_type'] == GoalType.option_pokemon_pictures else 0], "u32"),
+            (addr.SIGN_PIC_GOAL, [ctx.slot_data['signs_required'] if ctx.slot_data['goal_type'] == GoalType.option_signs else 0], "u32"),
+            (addr.REPORT_SCORE_GOAL, [0], "u32"),
+            # (addr.REPORT_SCORE_GOAL, [ctx.slot_data['report_score_required'] if ctx.slot_data['goal_type'] == GoalType.option_signs.value else 0], "u32"),
         ])
     
     def append_photo_log(self, record: dict) -> None:
