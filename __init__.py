@@ -10,9 +10,10 @@ from worlds.LauncherComponents import Component, SuffixIdentifier, Type, compone
 from math import ceil
 from .constants import *
 from .items import PokemonSnapItem, PokemonSnapItemCategory, key_item_names, useful_item_names, \
-    _all_items, build_item_pool, build_required_item_pool, PokemonSnapItemData, item_dictionary, POKEMON_PIC_NAMES, SIGN_PIC_NAMES
-from .locations import PokemonSnapLocation, PokemonSnapLocationCategory, location_tables, bonus, wonderful, \
-    RNG_LOCATIONS, HARD_LOCATIONS
+    _all_items, build_item_pool, build_required_item_pool, PokemonSnapItemData, item_dictionary, event_item, \
+    POKEMON_PIC_NAMES, SIGN_PIC_NAMES, POKEMON_EVENT_NAMES
+from .locations import PokemonSnapLocation, PokemonSnapLocationCategory, location_tables, bonus, wonderful, photo_event, \
+    RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_TO_SLOTS
 from .options import PokemonSnapOption, PhotoBonusChecks, FillerItemNamingScheme, PressLToStop, pokemon_snap_option_groups, GoalType
 from .poses import RNG_POSES, HARD_POSES
 from .psnap_settings import PokemonSnapSettings
@@ -209,6 +210,12 @@ class PokemonSnapWorld(World):
                 new_location.place_locked_item(self.create_item(VICTORY_ITEM_NAME))
             if location.name == wonderful(MEW) and self.options.good_technique_mew_photo:
                 new_location.place_locked_item(self.create_item(VICTORY_ITEM_NAME))
+
+            if location.category == PokemonSnapLocationCategory.NORMAL_PHOTO:
+                species = [name for name, ids in POKEMON_TO_SLOTS.items() if location.id in ids][0]
+                event = PokemonSnapLocation(self.player, photo_event(location.name), PokemonSnapLocationCategory.PHOTO_EVENT, None, new_region)
+                event.place_locked_item(PokemonSnapItem(event_item(species), ItemClassification.progression, None, self.player))
+                new_region.locations.append(event)
             
             new_region.locations.append(new_location)
         
@@ -216,7 +223,7 @@ class PokemonSnapWorld(World):
         return new_region
 
     def create_extra_locations(self, extra_count: int):
-        all_locations = [(region, loc) for region in self.multiworld.get_regions(self.player) for loc in region.locations]
+        all_locations = [(region, loc) for region in self.multiworld.get_regions(self.player) for loc in region.locations if loc.address is not None]
         self.random.shuffle(all_locations)
         for region, location in all_locations[:extra_count]:
             name = bonus(location.name)
@@ -289,6 +296,20 @@ class PokemonSnapWorld(World):
             return self.random.choice(items.filler_item_names)
         else:
             return SIMPLE_TRASH_ITEM_NAME
+
+    def collect(self, state, item):
+        changed = super().collect(state, item)
+        if changed and item.name in POKEMON_EVENT_NAMES:
+            if state.prog_items[self.player][item.name] == 1:
+                state.prog_items[self.player][SPECIES_PHOTOGRAPHED] += 1
+        return changed
+
+    def remove(self, state, item):
+        changed = super().remove(state, item)
+        if changed and item.name in POKEMON_EVENT_NAMES:
+            if state.prog_items[self.player][item.name] == 0:
+                state.prog_items[self.player][SPECIES_PHOTOGRAPHED] -= 1
+        return changed
 
     def set_rules(self) -> None:
         set_rules(self)

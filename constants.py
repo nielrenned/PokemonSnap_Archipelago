@@ -181,3 +181,5 @@ SIGN_PIC_NAME    = "Sign Picture"
 POKEMON_PIC_NAME = "Pokemon Picture"
 
 SIMPLE_TRASH_ITEM_NAME = "Bad Picture"
+
+SPECIES_PHOTOGRAPHED = "Species Photographed"
