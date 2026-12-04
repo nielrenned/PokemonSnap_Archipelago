@@ -30,6 +30,25 @@ class PokemonSnapReportScoreLogic(LogicMixin):
         return score
 
 
+def achievable_report_score(world, state: CollectionState):
+    if not getattr(world, 'scores_by_species', False):
+        return 0
+
+    total = 0
+    wdfl = world.wonderful_requirement(state)
+    mult = world.multiple_requirement(state)
+    for _, locations in world.scores_by_species.items():
+        max_score = 0
+        for reachable, scores in locations.items():
+            if not reachable(state): continue
+            for score, rule in scores[(wdfl, mult)]:
+                if rule(state):
+                    max_score = max(max_score, score)
+                    break
+        total += max_score
+    return total
+
+
 def build_scores_by_species(world):
     '''
     At world gen time, we generate a table that looks like this:
@@ -95,31 +114,12 @@ def build_scores_by_species(world):
     world.multiple_requirement  = multiple_requirement(world).resolve(world)
 
 
-def achievable_report_score(world, state: CollectionState):
-    if not getattr(world, 'scores_by_species', False):
-        return 0
-
-    total = 0
-    wdfl = world.wonderful_requirement(state)
-    mult = world.multiple_requirement(state)
-    for _, locations in world.scores_by_species.items():
-        max_score = 0
-        for reachable, scores in locations.items():
-            if not reachable(state): continue
-            for score, rule in scores[(wdfl, mult)]:
-                if rule(state):
-                    max_score = max(max_score, score)
-                    break
-        total += max_score
-    return total
-
-
 def resolve_shots(world, location: str, wdfl: bool, mult: bool, mult_wo_wdfl: bool, fudge: float, exclusions: set[str]):
     resolved = []
     for shot in SHOTS[location]:
         resolved.extend(
             filter(
-                lambda t: t[1] is None or not t[1].always_false, 
+                lambda t: not t[1].always_false, 
                 resolve_shot(world, location, shot, wdfl, mult, mult_wo_wdfl, fudge, exclusions)
             )
         )
@@ -127,7 +127,7 @@ def resolve_shots(world, location: str, wdfl: bool, mult: bool, mult_wo_wdfl: bo
 
 
 def resolve_shot(world, location: str, shot: Shot, wdfl: bool, mult: bool, mult_wo_wdfl: bool, fudge: float, exclusions: set[str]):
-    scores = [(int(250 * fudge), None)]
+    scores = [(int(250 * fudge), True_().resolve(world))]
 
     rule = True_()
     if isinstance(shot.pose, PokemonSnapPoseData):
