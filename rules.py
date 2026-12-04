@@ -109,7 +109,7 @@ def set_rules(world: "PokemonSnapWorld"):
 
 
 @dataclass()
-class HasFilm(Rule["PokemonSnapWorld"], game="Pokemon Snap"):
+class HasFilm(Rule["PokemonSnapWorld"], game=GAME_NAME):
     film_requirement: int
 
     @override

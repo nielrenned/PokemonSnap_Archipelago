@@ -60,7 +60,7 @@ class PokemonSnapWorld(World):
     Pokemon Snap is a game about taking photographs of monsters to score points.
     """
 
-    game = "Pokemon Snap"
+    game = GAME_NAME
     web = PokemonSnapWeb()
 
     options_dataclass = PokemonSnapOption

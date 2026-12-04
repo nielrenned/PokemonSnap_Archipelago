@@ -37,7 +37,7 @@ class PokemonSnapSpeciesData(NamedTuple):
 
 
 class PokemonSnapLocation(Location):
-    game: str = "Pokemon Snap"
+    game: str = GAME_NAME
     category: PokemonSnapLocationCategory
     default_item_name: str
 
