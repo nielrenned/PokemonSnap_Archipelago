@@ -397,10 +397,12 @@ HARD_POSES = [
     regular_pose(POLIWAG_WHAT_A_JUMP),
     regular_pose(PSYDUCK_FALLING),
     regular_pose(PSYDUCK_WHAT_A_JUMP),
+    regular_pose(PSYDUCK_UNIQUE),
     # Cave
     regular_pose(PIKACHU_CAVE_VERY_LIVELY),
     regular_pose(PIKACHU_CAVE_ZAPS_EVEN_ME),
     # Valley
+    regular_pose(SQUIRTLE_SHELL),
     regular_pose(GOLDEEN_WHAT_A),
     regular_pose(DRATINI_AMAZING),
     regular_pose(MAGIKARP_VALLEY_WHAT_A_SPLASH),
