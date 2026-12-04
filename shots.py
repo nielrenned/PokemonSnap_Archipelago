@@ -1,7 +1,15 @@
 from .constants import *
 from .poses import *
 from typing import NamedTuple
-from rule_builder.rules import Rule, True_
+from rule_builder.rules import Rule, True_, Has
+
+
+def has(item_name: str, course_name: str) -> Rule:
+    # Same as rules.has, which can't be imported here because rules imports this module
+    if item_name == POKEMON_FOOD or item_name == APPLE:
+        return Has(POKEMON_FOOD) | Has(course(POKEMON_FOOD, course_name)) | Has(APPLE) | Has(course(APPLE, course_name))
+    return Has(item_name) | Has(course(item_name, course_name))
+
 
 class Shot(NamedTuple):
     size: int
@@ -18,34 +26,37 @@ SHOTS: dict[str, list[Shot]] = {
     ## Beach ##
     ###########
     BUTTERFREE: [
-        Shot(size=940, pose=1000, wonderful=True),
-        Shot(size=800, pose=1000, multiple=440, wonderful=True),
+        Shot(size=730, pose=1000, wonderful=True),
+        Shot(size=560, pose=1000, multiple=350, wonderful=True),
     ],
     PIDGEY: [
-        Shot(size=830, pose=800, wonderful=True),
-        Shot(size=950, pose=1000, multiple=440, wonderful=True),
-        Shot(size=490, pose=100, special=GUST_USING_PIDGEY),
-        Shot(size=530, pose=PIDGEY_SCREECH, multiple=490, wonderful=True),
+        Shot(size=490, pose=800, wonderful=True),
+        Shot(size=950, pose=1000, multiple=240, wonderful=True),
+        Shot(size=490, pose=50, special=GUST_USING_PIDGEY),
+        Shot(size=460, pose=PIDGEY_SCREECH, multiple=430, wonderful=True),
         Shot(size=300, pose=PIDGEY_SCREECH, wonderful=True, special=GUST_USING_PIDGEY),
-        Shot(size=480, pose=PIDGEY_SCREECH, multiple=430, wonderful=True, special=GUST_USING_PIDGEY),
+        Shot(size=480, pose=PIDGEY_SCREECH, multiple=310, wonderful=True, special=GUST_USING_PIDGEY),
     ],
     MEOWTH: [
         Shot(size=980, pose=1000, wonderful=True),
-        Shot(size=880, pose=MEOWTH_FUNNY, wonderful=True),
-        Shot(size=570, pose=MEOWTH_FAINTED, wonderful=True),
+        Shot(size=370, pose=MEOWTH_FUNNY, wonderful=True),
+        Shot(size=880, pose=MEOWTH_FUNNY, wonderful=True, rule=has(POKEMON_FOOD, LVL_BEACH) | has(PESTER_BALL, LVL_BEACH)),
+        Shot(size=350, pose=MEOWTH_FAINTED, wonderful=True),
+        Shot(size=570, pose=MEOWTH_FAINTED, wonderful=True, rule=has(PESTER_BALL, LVL_BEACH)),
         Shot(size=940, pose=MEOWTH_PESTER, wonderful=True),
         Shot(size=370, pose=MEOWTH_DANCING, wonderful=True),
     ],
     DODUO: [
-        Shot(size=780, pose=1000, wonderful=True),
+        Shot(size=720, pose=1000, wonderful=True),
         Shot(size=910, pose=DODUO_HIT, wonderful=True),
         Shot(size=810, pose=DODUO_FAINTED, wonderful=True),
         Shot(size=700, pose=DODUO_WAKING, wonderful=True),
     ],
     CHANSEY: [
         Shot(size=1000, pose=1000, wonderful=True),
-        Shot(size=990, pose=CHANSEY_JOLLY, wonderful=True),
-        Shot(size=990, pose=CHANSEY_FUNNY, wonderful=True),
+        Shot(size=1000, pose=CHANSEY_JOLLY, wonderful=True),
+        Shot(size=1000, pose=CHANSEY_FUNNY, wonderful=True, rule=has(POKEMON_FOOD, LVL_BEACH)),
+        Shot(size=1000, pose=CHANSEY_FUNNY, wonderful=True, rule=has(PESTER_BALL, LVL_BEACH)),
     ],
     KANGASKHAN: [
         Shot(size=1000, pose=1000, wonderful=True),
@@ -53,7 +64,7 @@ SHOTS: dict[str, list[Shot]] = {
         Shot(size=1000, pose=KANGASKHAN_DANCE, wonderful=True),
     ],
     SCYTHER: [
-        Shot(size=610, pose=1000, wonderful=True),
+        Shot(size=610, pose=800, wonderful=True),
         Shot(size=650, pose=SCYTHER_FIGHTING, wonderful=True),
     ],
     LAPRAS: [
@@ -61,23 +72,26 @@ SHOTS: dict[str, list[Shot]] = {
         Shot(size=470, pose=LAPRAS_RELAXED, multiple=500, wonderful=True),
     ],
     EEVEE: [
-        Shot(size=930, pose=1000, wonderful=True),
+        Shot(size=480, pose=1000, wonderful=True),
+        Shot(size=930, pose=1000, wonderful=True, rule=has(POKEMON_FOOD, LVL_BEACH)),
         Shot(size=490, pose=EEVEE_HAPPY, wonderful=True),
     ],
     SNORLAX: [
-        Shot(size=760, pose=1000, wonderful=True),
+        Shot(size=720, pose=1000, wonderful=True),
         Shot(size=770, pose=SNORLAX_FOR_SURE, wonderful=True),
         Shot(size=800, pose=SNORLAX_JOLLY, wonderful=True),
         Shot(size=790, pose=SNORLAX_WAKING, wonderful=True),
         Shot(size=730, pose=SNORLAX_SCRATCHING, wonderful=True),
     ],
     course(PIKACHU, LVL_BEACH): [
-        Shot(size=660, pose=1000, wonderful=True),
-        Shot(size=250, pose=750, multiple=240, wonderful=True),
-        Shot(size=490, pose=800, multiple=340, wonderful=True, special=PIKACHU_ON_A_STUMP),
-        Shot(size=450, pose=1000, wonderful=True, special=SURFING_PIKACHU),
+        Shot(size=480, pose=1000, wonderful=True),
+        Shot(size=550, pose=1000, wonderful=True, rule=has(POKEMON_FOOD, LVL_BEACH)),
+        Shot(size=250, pose=750, multiple=240, wonderful=True, rule=has(PESTER_BALL, LVL_BEACH)),
+        Shot(size=480, pose=800, multiple=340, wonderful=True, special=PIKACHU_ON_A_STUMP),
+        Shot(size=490, pose=800, multiple=340, wonderful=True, special=PIKACHU_ON_A_STUMP, rule=has(POKEMON_FOOD, LVL_BEACH)),
+        Shot(size=390, pose=1000, wonderful=True, special=SURFING_PIKACHU),
         Shot(size=560, pose=PIKACHU_BEACH_ZAPS_EVEN_ME, wonderful=True),
-        Shot(size=510, pose=PIKACHU_BEACH_ZAPS_EVEN_ME, multiple=360, wonderful=True, special=PIKACHU_ON_A_STUMP),
+        Shot(size=510, pose=PIKACHU_BEACH_ZAPS_EVEN_ME, multiple=350, wonderful=True, special=PIKACHU_ON_A_STUMP),
         Shot(size=420, pose=PIKACHU_BEACH_VERY_LIVELY, wonderful=True),
         Shot(size=500, pose=PIKACHU_BEACH_VERY_LIVELY, multiple=360, wonderful=True, special=PIKACHU_ON_A_STUMP),
         Shot(size=490, pose=PIKACHU_BEACH_VERY_LIVELY, wonderful=True, special=SURFING_PIKACHU),
