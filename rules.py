@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, override
 from dataclasses import dataclass
 from collections import defaultdict
 
-from rule_builder.rules import Rule, True_, False_, And, Or, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
+from rule_builder.rules import Rule, True_, False_, And, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
 from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, photo_event, special_pose_scores, \
     PokemonSnapLocationCategory as Category, RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_NAME_TO_ID, POKEMON_LOCATION_TO_SPECIES
 from .constants import *
