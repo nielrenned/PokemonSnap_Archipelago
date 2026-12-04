@@ -1,5 +1,4 @@
 from .bases import PokemonSnapTestBase
-from ..constants import ACHIEVABLE_REPORT_SCORE
 from ..report_score import achievable_report_score
 
 class TestPoseSanity(PokemonSnapTestBase):
@@ -15,4 +14,4 @@ class TestPoseSanity(PokemonSnapTestBase):
 
     def test_stored_report_score_is_current(self):
         state = self.multiworld.get_all_state()
-        self.assertEqual(state.count(ACHIEVABLE_REPORT_SCORE, self.player), achievable_report_score(self.world, state))
+        self.assertEqual(state.pokemon_snap_report_score(self.player), achievable_report_score(self.world, state))

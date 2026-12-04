@@ -1,6 +1,8 @@
 from collections import defaultdict
 
 from rule_builder.rules import CanReachLocation, CollectionState, True_
+from worlds.AutoWorld import LogicMixin
+from .constants import GAME_NAME
 from .locations import special_pose_scores, regular_pose, wonderful, multiple, \
     HARD_LOCATIONS, RNG_LOCATIONS, POKEMON_LOCATION_TO_SPECIES, PokemonSnapLocationCategory as Category
 from .options import PhotoScoring
@@ -9,6 +11,24 @@ from .poses import PokemonSnapPoseData
 from .shots import SHOTS, Shot
 
 ITEMS_IMPACTING_REPORT_SCORE = set()
+
+class PokemonSnapReportScoreLogic(LogicMixin):
+    pokemon_snap_report_scores: dict[int, int | None]
+
+    def init_mixin(self, multiworld):
+        self.pokemon_snap_report_scores = {player: None for player in multiworld.get_game_players(GAME_NAME)}
+
+    def copy_mixin(self, new_state):
+        new_state.pokemon_snap_report_scores = self.pokemon_snap_report_scores.copy()
+        return new_state
+
+    def pokemon_snap_report_score(self, player: int) -> int:
+        score = self.pokemon_snap_report_scores[player]
+        if score is None:
+            score = achievable_report_score(self.multiworld.worlds[player], self)
+            self.pokemon_snap_report_scores[player] = score
+        return score
+
 
 def build_scores_by_species(world):
     '''

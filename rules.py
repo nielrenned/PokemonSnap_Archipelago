@@ -109,6 +109,22 @@ def set_rules(world: "PokemonSnapWorld"):
 
 
 @dataclass()
+class ReportScoreAchievable(Rule["PokemonSnapWorld"], game=GAME_NAME):
+    goal: int
+
+    @override
+    def _instantiate(self, world):
+        return self.Resolved(self.goal, player=world.player)
+
+    class Resolved(Rule.Resolved):
+        goal: int
+
+        @override
+        def _evaluate(self, state):
+            return state.pokemon_snap_report_score(self.player) >= self.goal
+
+
+@dataclass()
 class HasFilm(Rule["PokemonSnapWorld"], game=GAME_NAME):
     film_requirement: int
 
@@ -690,7 +706,7 @@ LOCATION_RULES = {
     POKEMON_TOTAL_22: { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, 22) },
     POKEMON_TOTAL_40: { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, 40) },
 
-    REPORT_SCORE_24_000:  { Category.REPORT_SCORE: Has(ACHIEVABLE_REPORT_SCORE,  24_000) },
-    REPORT_SCORE_72_500:  { Category.REPORT_SCORE: Has(ACHIEVABLE_REPORT_SCORE,  72_500) },
-    REPORT_SCORE_130_000: { Category.REPORT_SCORE: Has(ACHIEVABLE_REPORT_SCORE, 130_000) },
+    REPORT_SCORE_24_000:  { Category.REPORT_SCORE: ReportScoreAchievable( 24_000) },
+    REPORT_SCORE_72_500:  { Category.REPORT_SCORE: ReportScoreAchievable( 72_500) },
+    REPORT_SCORE_130_000: { Category.REPORT_SCORE: ReportScoreAchievable(130_000) },
 }

@@ -310,8 +310,7 @@ class PokemonSnapWorld(World):
             if item.name in POKEMON_EVENT_NAMES and state.prog_items[self.player][item.name] == 1:
                 state.prog_items[self.player][SPECIES_PHOTOGRAPHED] += 1
             if item.advancement:
-                state.stale[self.player] = True
-                state.prog_items[self.player][ACHIEVABLE_REPORT_SCORE] = achievable_report_score(self, state)
+                state.pokemon_snap_report_scores[self.player] = None
         return changed
 
     def remove(self, state, item):
@@ -320,18 +319,13 @@ class PokemonSnapWorld(World):
             if item.name in POKEMON_EVENT_NAMES and state.prog_items[self.player][item.name] == 0:
                 state.prog_items[self.player][SPECIES_PHOTOGRAPHED] -= 1
             if item.advancement:
-                state.reachable_regions[self.player] = set()
-                state.blocked_connections[self.player] = set()
-                state.stale[self.player] = True
-                state.prog_items[self.player][ACHIEVABLE_REPORT_SCORE] = achievable_report_score(self, state)
+                state.pokemon_snap_report_scores[self.player] = None
         return changed
 
     def set_rules(self) -> None:
         set_rules(self)
         if self.options.report_score_total:
             build_scores_by_species(self)
-            state = self.multiworld.state
-            state.prog_items[self.player][ACHIEVABLE_REPORT_SCORE] = achievable_report_score(self, state)
 
     def modify_multidata(self, multidata: MultiData) -> None:
         import base64
