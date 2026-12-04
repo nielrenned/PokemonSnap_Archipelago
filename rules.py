@@ -2,9 +2,9 @@ from typing import TYPE_CHECKING, override
 from dataclasses import dataclass
 from collections import defaultdict
 
-from rule_builder.rules import Rule, True_, False_, And, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
-from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, species_data_tables, photo_event, special_pose_by_pokemon, special_pose_scores, \
-    PokemonSnapLocationCategory as Category, RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_IN_MULTIPLE_LEVELS, POKEMON_NAME_TO_ID, POKEMON_LOCATION_TO_SPECIES
+from rule_builder.rules import Rule, True_, False_, And, Or, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
+from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, photo_event, special_pose_scores, \
+    PokemonSnapLocationCategory as Category, RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_NAME_TO_ID, POKEMON_LOCATION_TO_SPECIES
 from .constants import *
 from .items import PokemonSnapItemCategory as ItemCategory, fragment, course as course_item
 from .options import GoalType, PhotoScoring, IncludeRNGPhotos, PhotoBonusChecks, UseHardLogic
@@ -117,7 +117,7 @@ class ReportScoreAchievable(Rule["PokemonSnapWorld"], game="Pokemon Snap"):
         if not world.options.hard_checks: exclusions.update(HARD_LOCATIONS)
         if not world.options.rng_checks:  exclusions.update(RNG_LOCATIONS)
 
-        fudge_multiplier = 0.9 if world.options.hard_logic else 0.8 # TODO: this may not be necessary after all
+        fudge_multiplier = 0.93 if world.options.hard_logic else 0.85
 
         shots_by_species = defaultdict(list)
         for location, species in POKEMON_LOCATION_TO_SPECIES.items():
