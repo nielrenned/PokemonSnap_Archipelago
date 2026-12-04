@@ -17,6 +17,7 @@ class PokemonSnapLocationCategory(IntEnum):
     PHOTO_COUNT     = 6
     REPORT_SCORE    = 7
     REGULAR_POSE    = 8
+    PHOTO_EVENT     = 9
 
     # for when there aren't enough locations in the pool
     BONUS_LOCATION = 10
@@ -76,6 +77,7 @@ class PokemonSnapLocation(Location):
 wonderful   = lambda name:       f'{name}: Good Technique'
 multiple    = lambda name:       f'{name}: Multiple'
 secret_exit = lambda level_name: f'{level_name}: Secret Exit'
+photo_event = lambda name:       f'{name}: Event'
 bonus       = lambda loc_name:   f'{loc_name} 2'
 
 # Alternate ID functions

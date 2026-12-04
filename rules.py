@@ -1,20 +1,15 @@
 from typing import TYPE_CHECKING, override
 from dataclasses import dataclass
 
-from rule_builder.rules import Rule, True_, False_, And, Or, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
-from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, species_data_tables, \
-    PokemonSnapLocationCategory as Category, RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_IN_MULTIPLE_LEVELS
+from rule_builder.rules import Rule, True_, False_, And, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
+from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, species_data_tables, photo_event, \
+    PokemonSnapLocationCategory as Category, RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_IN_MULTIPLE_LEVELS, POKEMON_NAME_TO_ID
 from .constants import *
 from .items import PokemonSnapItemCategory as ItemCategory, fragment, course as course_item
 from .options import GoalType, PhotoScoring, IncludeRNGPhotos, PhotoBonusChecks, UseHardLogic
 from .poses import *
 if TYPE_CHECKING:
     from . import PokemonSnapWorld
-
-try:
-    from rule_builder.rules import AtLeast # Added in 0.6.8
-except ImportError:
-    from .future_rules import AtLeast
 
 _NO_ITEMS   = True_()
 
@@ -108,6 +103,9 @@ def set_rules(world: "PokemonSnapWorld"):
             
             set_location_rule(world, name, category, rule)
 
+    # Pokemon Event rules
+    for pokemon in POKEMON_NAME_TO_ID:
+        world.set_rule(world.get_location(photo_event(pokemon)), CanReachLocation(pokemon))
 
 @dataclass()
 class ReportScoreAchievable(Rule["PokemonSnapWorld"], game="Pokemon Snap"):
@@ -217,19 +215,6 @@ class HasFilm(Rule["PokemonSnapWorld"], game="Pokemon Snap"):
             upgrade_count = state.count(FILM_UPGRADE, self.player)
             total_film = min(self.film_cap, self.film_start + upgrade_count * self.film_step)
             return total_film >= self.film_requirement
-
-
-_CAN_REACH_ALL_POKEMON = [
-    CanReachLocation(pokemon_name)
-    for pokemon_name in ALL_INGAME_POKEMON
-    if pokemon_name not in POKEMON_IN_MULTIPLE_LEVELS
-] + [
-    Or(*[
-        CanReachLocation(course(pokemon_name, level))
-        for level in levels
-    ])
-    for pokemon_name, levels in POKEMON_IN_MULTIPLE_LEVELS.items()
-]
 
 
 LOCATION_RULES = {
@@ -783,9 +768,9 @@ LOCATION_RULES = {
     #################
     ## Oak Rewards ##
     #################
-    POKEMON_TOTAL_6:  { Category.PHOTO_COUNT: AtLeast(6,  *_CAN_REACH_ALL_POKEMON) },
-    POKEMON_TOTAL_22: { Category.PHOTO_COUNT: AtLeast(22, *_CAN_REACH_ALL_POKEMON) },
-    POKEMON_TOTAL_40: { Category.PHOTO_COUNT: AtLeast(40, *_CAN_REACH_ALL_POKEMON) },
+    POKEMON_TOTAL_6:  { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, 6) },
+    POKEMON_TOTAL_22: { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, 22) },
+    POKEMON_TOTAL_40: { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, 40) },
 
     REPORT_SCORE_24_000:  { Category.REPORT_SCORE: ReportScoreAchievable( 24_000) },
     REPORT_SCORE_72_500:  { Category.REPORT_SCORE: ReportScoreAchievable( 72_500) },

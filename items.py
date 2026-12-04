@@ -24,6 +24,7 @@ class PokemonSnapItemCategory(StrEnum):
     TRASH_CUSTOM  = "Special Garbage"
     TRASH_PICTURE = "Garbage Photos"
     TRASH_SIMPLE  = "Simple Garbage"
+    POKEMON_EVENT = "Pokemon Event"
 
 
 class PokemonSnapItemData(NamedTuple):
@@ -41,6 +42,8 @@ class PokemonSnapItem(Item):
 
 fragment   = lambda s: f'{s}: Map Fragment'
 unfragment = lambda s: s[:-len(': Map Fragment')]
+
+event_item = lambda name: f'{name}: Event'
 
 key_item_names = {
     VICTORY_ITEM_NAME,
@@ -62,6 +65,8 @@ pokemon_pics = [
     for i, name in enumerate(ALL_INGAME_POKEMON)
 ]
 POKEMON_PIC_NAMES = {item.name for item in pokemon_pics} | {POKEMON_PIC_NAME}
+
+POKEMON_EVENT_NAMES = {event_item(name) for name in ALL_INGAME_POKEMON}
 
 sign_pics = [
     PokemonSnapItemData(f"{SIGN_PIC_NAME}: {name}", 6000 + i, PokemonSnapItemCategory.SIGN_PIC)
