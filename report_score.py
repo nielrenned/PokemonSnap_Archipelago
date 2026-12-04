@@ -127,7 +127,7 @@ def resolve_shots(world, location: str, wdfl: bool, mult: bool, mult_wo_wdfl: bo
 
 
 def resolve_shot(world, location: str, shot: Shot, wdfl: bool, mult: bool, mult_wo_wdfl: bool, fudge: float, exclusions: set[str]):
-    scores = [(int(250 * fudge), True_().resolve(world))]
+    scores = [(int(200 * fudge), True_().resolve(world))]
 
     base_rule = shot.rule
     if isinstance(shot.pose, PokemonSnapPoseData):
