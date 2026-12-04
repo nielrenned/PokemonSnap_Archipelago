@@ -365,7 +365,7 @@ class PressLToStop(Choice):
     default = 0
 
 
-class DeprecatedPressLToStop(DefaultOnToggle):
+class DeprecatedPressLToStop(Toggle):
     """
     Deprecated. Use the new option `left_bumper_to_start_stop` instead.
     """
