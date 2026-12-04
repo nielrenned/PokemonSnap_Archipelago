@@ -129,10 +129,10 @@ def resolve_shots(world, location: str, wdfl: bool, mult: bool, mult_wo_wdfl: bo
 def resolve_shot(world, location: str, shot: Shot, wdfl: bool, mult: bool, mult_wo_wdfl: bool, fudge: float, exclusions: set[str]):
     scores = [(int(250 * fudge), True_().resolve(world))]
 
-    rule = True_()
+    base_rule = shot.rule
     if isinstance(shot.pose, PokemonSnapPoseData):
         if regular_pose(shot.pose) in exclusions: return scores
-        rule = LOCATION_RULES[shot.pose][Category.REGULAR_POSE]
+        base_rule &= LOCATION_RULES[shot.pose][Category.REGULAR_POSE]
         pose_score = shot.pose.score
     else:
         pose_score = int(shot.pose * fudge)
@@ -140,25 +140,25 @@ def resolve_shot(world, location: str, shot: Shot, wdfl: bool, mult: bool, mult_
     special_score = 0
     if shot.special is not None:
         if shot.special in exclusions: return scores
-        rule &= LOCATION_RULES[shot.special][Category.SPECIAL_POSE]
+        base_rule &= LOCATION_RULES[shot.special][Category.SPECIAL_POSE]
         special_score = special_pose_scores[shot.special]
 
     base_score = int(shot.size * fudge) + pose_score + special_score
-    scores.append((base_score, rule.resolve(world)))
+    scores.append((base_score, base_rule.resolve(world)))
 
     wdfl_rule = True_()
     can_wdfl = False
     if wdfl and shot.wonderful and wonderful(location) not in exclusions:
         can_wdfl = True
         wdfl_rule = LOCATION_RULES[location][Category.WONDERFUL_PHOTO]
-        scores.append((base_score * 2, (rule & wdfl_rule).resolve(world)))
+        scores.append((base_score * 2, (base_rule & wdfl_rule).resolve(world)))
 
     if mult and shot.multiple > 0 and multiple(location) not in exclusions:
         mult_score = int(shot.multiple * fudge)
         mult_rule = LOCATION_RULES[location][Category.MULTIPLE_PHOTO]
         if can_wdfl:
-            scores.append((base_score * 2 + mult_score, (rule & wdfl_rule & mult_rule).resolve(world)))
+            scores.append((base_score * 2 + mult_score, (base_rule & wdfl_rule & mult_rule).resolve(world)))
         if mult_wo_wdfl:
-            scores.append((base_score + mult_score, (rule & mult_rule).resolve(world)))
+            scores.append((base_score + mult_score, (base_rule & mult_rule).resolve(world)))
     
     return scores
