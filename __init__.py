@@ -281,9 +281,6 @@ class PokemonSnapWorld(World):
         if name in key_item_names:
             return self.create_classified_item(name, ItemClassification.progression)
         elif name in useful_item_names:
-            # This helps with the Universal Tracker Go Mode detection
-            if getattr(self.multiworld, "generation_is_fake", False) and name in POKEMON_PIC_NAMES | SIGN_PIC_NAMES:
-                return self.create_classified_item(name, ItemClassification.progression)
             return self.create_classified_item(name, ItemClassification.useful)
         else:
             return self.create_classified_item(name, ItemClassification.filler)
@@ -296,6 +293,15 @@ class PokemonSnapWorld(World):
             return self.random.choice(items.filler_item_names)
         else:
             return SIMPLE_TRASH_ITEM_NAME
+
+    def collect_item(self, state, item, remove=False):
+        # This helps with Universal Tracker Go Mode detection. It probably change
+        if (
+            (item.name in POKEMON_PIC_NAMES and self.options.goal_type == GoalType.option_pokemon_pictures) or
+            (item.name in SIGN_PIC_NAMES and self.options.goal_type == GoalType.option_signs)
+        ):
+            return item.name
+        return super().collect_item(state, item, remove)
 
     def collect(self, state, item):
         changed = super().collect(state, item)
