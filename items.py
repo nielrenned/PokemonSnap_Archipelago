@@ -34,7 +34,7 @@ class PokemonSnapItemData(NamedTuple):
 
 
 class PokemonSnapItem(Item):
-    game: str = "Pokemon Snap"
+    game: str = GAME_NAME
 
     @staticmethod
     def get_name_to_id() -> dict:

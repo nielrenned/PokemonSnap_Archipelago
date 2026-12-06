@@ -16,7 +16,7 @@ from . import addresses as addr
 from .constants import *
 from .emu import PokemonSnapGenericEmuClient
 from .items import item_dictionary, SIGN_PIC_NAMES, POKEMON_PIC_NAMES, fragment, unfragment
-from .locations import wonderful_id as wdfl_id, multiple_id as mult_id, special_pose_id, regular_pose_id as pose_id, secret_exit_id, sign_id, bonus_id, oak_reward_id, OAK_REWARDS, POKEMON_TO_SLOTS, POKEMON_IN_MULTIPLE_LEVELS
+from .locations import wonderful_id as wdfl_id, multiple_id as mult_id, special_pose_id, regular_pose_id as pose_id, secret_exit_id, sign_id, bonus_id, report_count_id, report_score_id, POKEMON_TO_SLOTS, POKEMON_IN_MULTIPLE_LEVELS
 from .options import PhotoScoring, PressLToStop, PhotoBonusChecks, GoalType
 
 class PokemonSnapReportScore(NamedTuple):
@@ -104,16 +104,6 @@ class PokemonSnapClient:
     photo_log_path: str | None = None
     photo_rolls_logged: int = 0
 
-    OAK_REWARD_CHECK_FUNCTIONS = {
-        POKEMON_TOTAL_6:  (lambda slot_data, count, _: count >= 6  and slot_data["report_photo_count"]),
-        POKEMON_TOTAL_22: (lambda slot_data, count, _: count >= 22 and slot_data["report_photo_count"]),
-        POKEMON_TOTAL_40: (lambda slot_data, count, _: count >= 40 and slot_data["report_photo_count"]),
-
-        REPORT_SCORE_24_000:  (lambda slot_data, _, score: score >= 24_000  and slot_data["report_score_total"]),
-        REPORT_SCORE_72_500:  (lambda slot_data, _, score: score >= 72_500  and slot_data["report_score_total"]),
-        REPORT_SCORE_130_000: (lambda slot_data, _, score: score >= 130_000 and slot_data["report_score_total"]),
-    }
-
     def __init__(self):
         self.photo_log_session = str(uuid.uuid4())
         self.photo_log_path = Utils.user_path("pokemon_snap", f"photo_scores_{self.photo_log_session}.jsonl")
@@ -155,66 +145,16 @@ class PokemonSnapClient:
         all_checks |= {secret_exit_id(i) for i in range(6) if (secret_exit_flags & (1 << i)) != 0}
         all_checks |= {bonus_id(id) for id in all_checks}
 
-        all_checks |= await self.do_oak_reward_checks(emu, ctx)
-
-        await ctx.check_locations(all_checks)
-
-    async def do_oak_reward_checks(self, emu: PokemonSnapGenericEmuClient, ctx: CommonContext):
-        # TODO: holy, we gotta clean this up
+        # PKMN Report Checks
         pkmn_report = await self.update_pkmn_report(emu, ctx)
-
-        REWARD_FLAGS_KEY = f'POKEMON_SNAP_OAK_REWARD_KEYS_{ctx.team}_{ctx.slot}'
-        if len(ctx.stored_data.get(REWARD_FLAGS_KEY, {})) == 0:
-            # Gate updating here to make sure we restore after disconnect
-            await ctx.send_msgs([{
-                "cmd": "Set",
-                "key": REWARD_FLAGS_KEY,
-                "default": {x: [False, False] for x in OAK_REWARDS},
-                "want_reply": True,
-                "operations": []
-            }])
-            return set() # Return nothing
-        
-        prev_dialog_flags = ctx.stored_data[REWARD_FLAGS_KEY]
-        dialog_flags = {x: flags[:] for x, flags in prev_dialog_flags.items()}
-
-        # Trigger dialog and update trigger flags
         pokemon_count = sum(1 for value in pkmn_report.values() if value['score'] > 0)
         report_score = sum(value['score'] for value in pkmn_report.values())
 
-        # Update what flags have been marked as played
-        dialog_request_flags = 0
-        dialog_played_flags = (await emu.read(ctx, [(addr.DIALOG_PLAYED_FLAGS, 4, "u32")]))[0][0]
-        for reward, flags in dialog_flags.items():
-            # if dialog triggered and flag cleared
-            if flags[0] and (dialog_played_flags & (1 << OAK_REWARDS[reward])) != 0:
-                flags[1] = True # mark dialog as played
+        all_checks |= {report_count_id(n) for n in range(1, pokemon_count + 1)}
+        all_checks |= {report_score_id(a) for a in range(1_000, report_score + 1, 1_000)}
+        if report_score >= 72_500: all_checks.add(report_score_id(72_500))
 
-        oak_checks = set()
-        for oak_reward, reward_index in OAK_REWARDS.items():
-            reward_check_func = self.OAK_REWARD_CHECK_FUNCTIONS[oak_reward]
-            if not reward_check_func(ctx.slot_data, pokemon_count, report_score): continue
-            
-            triggered, played = dialog_flags[oak_reward]
-            if not triggered:
-                dialog_request_flags |= (1 << reward_index)
-                dialog_flags[oak_reward][0] = True
-            if triggered and played:
-                oak_checks.add(oak_reward_id(reward_index))
-
-        if dialog_flags != prev_dialog_flags:
-            await ctx.send_msgs([{
-                "cmd": "Set",
-                "key": REWARD_FLAGS_KEY,
-                "default": {x: [False, False] for x in OAK_REWARDS},
-                "want_reply": True,
-                "operations": [{"operation": "update", "value": dialog_flags}]
-            }])
-
-        stored_request_flags = (await emu.read(ctx, [(addr.DIALOG_REQUEST_FLAGS, 4, "u32")]))[0][0]
-        await emu.write(ctx, [(addr.DIALOG_REQUEST_FLAGS, [dialog_request_flags | stored_request_flags], "u32")])
-        
-        return oak_checks
+        await ctx.check_locations(all_checks)
 
     async def update_pkmn_report(self, emu: PokemonSnapGenericEmuClient, ctx: CommonContext):
         report_key = f'POKEMON_SNAP_PKMN_REPORT_{ctx.team}_{ctx.slot}'

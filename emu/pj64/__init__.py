@@ -12,7 +12,7 @@ from ..command_processor import PokemonSnapGenericCommandProcessor
 from ..ut_helper import has_invalid_universal_tracker, universal_tracker_loaded
 from ... import addresses as addr
 from ...client import PokemonSnapClient
-from ...constants import CLIENT_NAME, MIN_UNIVERSAL_TRACKER_VERSION
+from ...constants import CLIENT_NAME, MIN_UNIVERSAL_TRACKER_VERSION, GAME_NAME
 
 if universal_tracker_loaded:
     from worlds.tracker.TrackerClient import TrackerGameContext as CommonContext, UT_VERSION
@@ -32,7 +32,7 @@ class PokemonSnapCommandProcessor(PokemonSnapGenericCommandProcessor):
 class PokemonSnapContext(CommonContext, PJ64Context, PokemonSnapGenericEmuClient):
     client: "PokemonSnapClient"
     command_processor = PokemonSnapCommandProcessor
-    game = "Pokemon Snap"
+    game = GAME_NAME
     items_handling = 0b111
     tracker_enabled: bool = False
     instance_id: float | None

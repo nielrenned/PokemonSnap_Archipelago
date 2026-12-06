@@ -12,11 +12,14 @@ from .constants import *
 from .items import PokemonSnapItem, PokemonSnapItemCategory, key_item_names, useful_item_names, \
     _all_items, build_item_pool, build_required_item_pool, PokemonSnapItemData, item_dictionary, event_item, \
     POKEMON_PIC_NAMES, SIGN_PIC_NAMES, POKEMON_EVENT_NAMES
-from .locations import PokemonSnapLocation, PokemonSnapLocationCategory, location_tables, bonus, wonderful, photo_event, \
+from .locations import PokemonSnapLocation, PokemonSnapLocationCategory, \
+    location_tables, bonus, wonderful, photo_event, report_score_name, report_count_name, \
     RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_TO_SLOTS
-from .options import PokemonSnapOption, PhotoBonusChecks, FillerItemNamingScheme, PressLToStop, pokemon_snap_option_groups, GoalType
+from .options import PokemonSnapOption, PhotoBonusChecks, FillerItemNamingScheme, PressLToStop, GoalType, \
+    PokemonReportScoreGoal, PokemonReportScoreStep, PokemonReportCountGoal, PokemonReportCountStep, pokemon_snap_option_groups
 from .poses import RNG_POSES, HARD_POSES
 from .psnap_settings import PokemonSnapSettings
+from .report_score import achievable_report_score, build_scores_by_species
 from .rom import PokemonSnapProcedurePatch
 from .rules import set_rules
 
@@ -59,7 +62,7 @@ class PokemonSnapWorld(World):
     Pokemon Snap is a game about taking photographs of monsters to score points.
     """
 
-    game = "Pokemon Snap"
+    game = GAME_NAME
     web = PokemonSnapWeb()
 
     options_dataclass = PokemonSnapOption
@@ -67,7 +70,9 @@ class PokemonSnapWorld(World):
     topology_present: bool = True
 
     enabled_location_categories: set[PokemonSnapLocationCategory]
-    enabled_regular_poses: set[PokemonSnapLocation] = set()
+    enabled_regular_poses: set[PokemonSnapLocation]
+    enabled_report_score_checks: set[str]
+    enabled_report_count_checks: set[str]
     required_client_version = (0, 6, 7)
     item_name_to_id = PokemonSnapItem.get_name_to_id()
     location_name_to_id = PokemonSnapLocation.get_name_to_id()
@@ -79,6 +84,9 @@ class PokemonSnapWorld(World):
     def __init__(self, multiworld: MultiWorld, player: int):
         super().__init__(multiworld, player)
         self.enabled_location_categories = set()
+        self.enabled_regular_poses = set()
+        self.enabled_report_score_checks = set()
+        self.enabled_report_count_checks = set()
 
     def generate_early(self):
         # Deprecated options
@@ -90,8 +98,14 @@ class PokemonSnapWorld(World):
             self.options.include_rng_poses.value  = True
         if self.options.enable_left_bumper_to_start_stop:
             self.options.left_bumper_to_start_stop.value = PressLToStop.option_start_with
+        if self.options.report_photo_count:
+            self.options.report_count_goal.value = PokemonReportCountGoal.special_range_names['vanilla']
+            self.options.report_count_step.value = PokemonReportCountStep.special_range_names['vanilla']
+        if self.options.report_score_total:
+            self.options.report_score_goal.value = PokemonReportScoreGoal.special_range_names['vanilla']
+            self.options.report_score_step.value = PokemonReportScoreStep.special_range_names['vanilla']
 
-        self.enabled_location_categories |= {
+        self.enabled_location_categories = {
             PokemonSnapLocationCategory.NORMAL_PHOTO,
         }
 
@@ -107,10 +121,28 @@ class PokemonSnapWorld(World):
             self.enabled_location_categories.add(PokemonSnapLocationCategory.POKEMON_SIGN)
         if self.options.secret_exits:
             self.enabled_location_categories.add(PokemonSnapLocationCategory.SECRET_EXIT)
-        if self.options.report_photo_count:
+
+        count_goal, count_step = self.options.report_count_goal.value, self.options.report_count_step.value
+        if count_goal > 0:
             self.enabled_location_categories.add(PokemonSnapLocationCategory.PHOTO_COUNT)
-        if self.options.report_score_total:
+            self.enabled_report_count_checks.add(report_count_name(count_goal))
+            if count_step == PokemonReportCountStep.special_range_names['vanilla']:
+                self.enabled_report_count_checks.update(report_count_name(n) for n in [6, 22, 40] if n <= count_goal)
+            elif count_step > 0:
+                for count in range(count_step, count_goal, count_step):
+                    self.enabled_report_count_checks.add(report_count_name(count))
+
+        score_goal, score_step = self.options.report_score_goal.value, self.options.report_score_step.value
+        if self.options.report_score_goal.value > 0:
+            if not self.options.hard_logic:
+                score_goal = min(score_goal, 220) # Cap score goal for "normal" logic
             self.enabled_location_categories.add(PokemonSnapLocationCategory.REPORT_SCORE)
+            self.enabled_report_score_checks.add(report_score_name(score_goal * 1000))
+            if score_step == PokemonReportScoreStep.special_range_names['vanilla']:
+                self.enabled_report_score_checks.update(report_score_name(n) for n in [24_000, 72_500, 130_000] if n <= score_goal * 1000)
+            elif score_step > 0:
+                for score in range(score_step, score_goal, score_step):
+                    self.enabled_report_score_checks.add(report_score_name(score * 1000))
 
         if self.options.posesanity > 0:
             self.enabled_location_categories.add(PokemonSnapLocationCategory.REGULAR_POSE)
@@ -183,14 +215,16 @@ class PokemonSnapWorld(World):
         create_connection(START_GAME, LVL_CLOUD)
 
     def location_enabled(self, location) -> bool:
-        return (
-            location.category in self.enabled_location_categories and
-            (location.name not in RNG_LOCATIONS  or self.options.include_rng_photos)  and
-            (location.name not in RNG_POSES      or self.options.include_rng_poses)   and
-            (location.name not in HARD_LOCATIONS or self.options.include_hard_photos) and
-            (location.name not in HARD_POSES     or self.options.include_hard_poses)  and
-            (location.category != PokemonSnapLocationCategory.REGULAR_POSE or location in self.enabled_regular_poses)
-        )
+        if location.name in RNG_LOCATIONS  and not self.options.include_rng_photos:  return False
+        if location.name in RNG_POSES      and not self.options.include_rng_poses:   return False
+        if location.name in HARD_LOCATIONS and not self.options.include_hard_photos: return False
+        if location.name in HARD_POSES     and not self.options.include_hard_poses:  return False
+
+        if location.category == PokemonSnapLocationCategory.REGULAR_POSE: return location in self.enabled_regular_poses
+        if location.category == PokemonSnapLocationCategory.REPORT_SCORE: return location.name in self.enabled_report_score_checks
+        if location.category == PokemonSnapLocationCategory.PHOTO_COUNT:  return location.name in self.enabled_report_count_checks
+
+        return (location.category in self.enabled_location_categories)
 
     def create_region(self, region_name, location_table) -> Region:
         new_region = Region(region_name, self.player, self.multiworld)
@@ -295,7 +329,7 @@ class PokemonSnapWorld(World):
             return SIMPLE_TRASH_ITEM_NAME
 
     def collect_item(self, state, item, remove=False):
-        # This helps with Universal Tracker Go Mode detection. It probably change
+        # This helps with Universal Tracker Go Mode detection.
         if (
             (item.name in POKEMON_PIC_NAMES and self.options.goal_type == GoalType.option_pokemon_pictures) or
             (item.name in SIGN_PIC_NAMES and self.options.goal_type == GoalType.option_signs)
@@ -305,20 +339,26 @@ class PokemonSnapWorld(World):
 
     def collect(self, state, item):
         changed = super().collect(state, item)
-        if changed and item.name in POKEMON_EVENT_NAMES:
-            if state.prog_items[self.player][item.name] == 1:
+        if changed:
+            if item.name in POKEMON_EVENT_NAMES and state.prog_items[self.player][item.name] == 1:
                 state.prog_items[self.player][SPECIES_PHOTOGRAPHED] += 1
+            if item.advancement:
+                state.pokemon_snap_report_scores[self.player] = None
         return changed
 
     def remove(self, state, item):
         changed = super().remove(state, item)
-        if changed and item.name in POKEMON_EVENT_NAMES:
-            if state.prog_items[self.player][item.name] == 0:
+        if changed:
+            if item.name in POKEMON_EVENT_NAMES and state.prog_items[self.player][item.name] == 0:
                 state.prog_items[self.player][SPECIES_PHOTOGRAPHED] -= 1
+            if item.advancement:
+                state.pokemon_snap_report_scores[self.player] = None
         return changed
 
     def set_rules(self) -> None:
         set_rules(self)
+        if self.options.report_score_goal > 0:
+            build_scores_by_species(self)
 
     def modify_multidata(self, multidata: MultiData) -> None:
         import base64
