@@ -298,7 +298,6 @@ special_pose_by_pokemon = {
     MEW:        [RARE_POKEMON_MEW],
 }
 
-# TODO: fill in scores
 special_pose_scores = {
     SURFING_PIKACHU: 1000,
     PIKACHU_ON_A_BALL: 600,
