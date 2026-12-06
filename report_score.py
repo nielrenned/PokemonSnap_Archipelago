@@ -10,8 +10,6 @@ from .rules import LOCATION_RULES, wonderful_requirement, multiple_requirement
 from .poses import PokemonSnapPoseData
 from .shots import SHOTS, Shot
 
-ITEMS_IMPACTING_REPORT_SCORE = set()
-
 class PokemonSnapReportScoreLogic(LogicMixin):
     pokemon_snap_report_scores: dict[int, int | None]
 

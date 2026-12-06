@@ -71,8 +71,8 @@ class PokemonSnapWorld(World):
 
     enabled_location_categories: set[PokemonSnapLocationCategory]
     enabled_regular_poses: set[PokemonSnapLocation]
-    enabled_report_score_checks: set[PokemonSnapLocation]
-    enabled_report_count_checks: set[PokemonSnapLocation]
+    enabled_report_score_checks: set[str]
+    enabled_report_count_checks: set[str]
     required_client_version = (0, 6, 7)
     item_name_to_id = PokemonSnapItem.get_name_to_id()
     location_name_to_id = PokemonSnapLocation.get_name_to_id()
@@ -127,7 +127,7 @@ class PokemonSnapWorld(World):
             self.enabled_location_categories.add(PokemonSnapLocationCategory.PHOTO_COUNT)
             self.enabled_report_count_checks.add(report_count_name(count_goal))
             if count_step == PokemonReportCountStep.special_range_names['vanilla']:
-                self.enabled_report_count_checks.update([report_count_name(6), report_count_name(22), report_count_name(40)])
+                self.enabled_report_count_checks.update(report_count_name(n) for n in [6, 22, 40] if n <= count_goal)
             elif count_step > 0:
                 for count in range(count_step, count_goal, count_step):
                     self.enabled_report_count_checks.add(report_count_name(count))
@@ -139,7 +139,7 @@ class PokemonSnapWorld(World):
             self.enabled_location_categories.add(PokemonSnapLocationCategory.REPORT_SCORE)
             self.enabled_report_score_checks.add(report_score_name(score_goal * 1000))
             if score_step == PokemonReportScoreStep.special_range_names['vanilla']:
-                self.enabled_report_score_checks.update([report_score_name(24_000), report_score_name(72_500), report_score_name(130_000)])
+                self.enabled_report_score_checks.update(report_score_name(n) for n in [24_000, 72_500, 130_000] if n <= score_goal * 1000)
             elif score_step > 0:
                 for score in range(score_step, score_goal, score_step):
                     self.enabled_report_score_checks.add(report_score_name(score * 1000))
@@ -215,10 +215,10 @@ class PokemonSnapWorld(World):
         create_connection(START_GAME, LVL_CLOUD)
 
     def location_enabled(self, location) -> bool:
-        if location.name in RNG_LOCATIONS:  return self.options.include_rng_photos
-        if location.name in RNG_POSES:      return self.options.include_rng_poses
-        if location.name in HARD_LOCATIONS: return self.options.include_hard_photos
-        if location.name in HARD_POSES:     return self.options.include_hard_poses
+        if location.name in RNG_LOCATIONS  and not self.options.include_rng_photos:  return False
+        if location.name in RNG_POSES      and not self.options.include_rng_poses:   return False
+        if location.name in HARD_LOCATIONS and not self.options.include_hard_photos: return False
+        if location.name in HARD_POSES     and not self.options.include_hard_poses:  return False
 
         if location.category == PokemonSnapLocationCategory.REGULAR_POSE: return location in self.enabled_regular_poses
         if location.category == PokemonSnapLocationCategory.REPORT_SCORE: return location.name in self.enabled_report_score_checks

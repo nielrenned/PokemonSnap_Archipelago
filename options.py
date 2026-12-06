@@ -244,6 +244,7 @@ class DeprecatedPokemonReportPhotoCount(Toggle):
     They are rewarded for having 6, 22, and 40 pictures in your PKMN Report.
     """
     display_name = "[Deprecated] PKMN Report Photo Rewards"
+    visibility = Visibility.none
 
 
 class PokemonReportCountGoal(NamedRange):

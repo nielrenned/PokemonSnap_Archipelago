@@ -60,15 +60,6 @@ RARE_POKEMON_MEW      = "Rare Pokemon Mew"
 FIGHTING_MAGMAR       = "Fighting Magmar"
 JIGGLYPUFF_TRIO       = "Jigglypuff Trio on Stage"
 
-# Oak Rewards
-POKEMON_TOTAL_6  = "6 Pokemon Photographed"
-POKEMON_TOTAL_22 = "22 Pokemon Photographed"
-POKEMON_TOTAL_40 = "40 Pokemon Photographed"
-
-REPORT_SCORE_24_000  = "24,000 PKMN Report Score"
-REPORT_SCORE_72_500  = "72,500 PKMN Report Score"
-REPORT_SCORE_130_000 = "130,000 PKMN Report Score"
-
 # Pokemon Species (in-game)
 ARCANINE = "Arcanine"
 ARTICUNO = "Articuno"
