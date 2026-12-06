@@ -335,21 +335,20 @@ SHOTS: dict[str, list[Shot]] = {
     ## Cave ##
     ##########
     JIGGLYPUFF: [
-        Shot(size=910, pose=1000, wonderful=True),
-        Shot(size=470, pose=1000, multiple=670, wonderful=True),
-        Shot(size=580, pose=JIGGLYPUFF_DANCE, wonderful=True),
-        Shot(size=330, pose=JIGGLYPUFF_DANCE, multiple=550, wonderful=True),
+        Shot(size=850, pose=800, wonderful=True),
+        Shot(size=470, pose=1000, multiple=530, wonderful=True),
+        Shot(size=580, pose=JIGGLYPUFF_DANCE, multiple=550, wonderful=True),
         Shot(size=870, pose=JIGGLYPUFF_SHAME, wonderful=True),
         Shot(size=310, pose=JIGGLYPUFF_SHAME, multiple=560, wonderful=True),
-        Shot(size=330, pose=JIGGLYPUFF_SINGING, multiple=660, wonderful=True, special=JIGGLYPUFF_TRIO),
-        Shot(size=280, pose=JIGGLYPUFF_SINGING, wonderful=True, special=JIGGLYPUFF_ON_STAGE),
-        Shot(size=320, pose=JIGGLYPUFF_SINGING, multiple=330, wonderful=True, special=JIGGLYPUFF_ON_STAGE),
+        Shot(size=320, pose=JIGGLYPUFF_SINGING, multiple=660, wonderful=True, special=JIGGLYPUFF_TRIO),
+        Shot(size=320, pose=JIGGLYPUFF_SINGING, wonderful=True, special=JIGGLYPUFF_ON_STAGE),
+        Shot(size=320, pose=JIGGLYPUFF_SINGING, multiple=300, wonderful=True, special=JIGGLYPUFF_ON_STAGE),
     ],
     WEEPINBELL: [
-        Shot(size=610, pose=1000, wonderful=True),
+        Shot(size=460, pose=1000, wonderful=True),
     ],
     VICTREEBEL: [
-        Shot(size=1000, pose=1000, wonderful=True),
+        Shot(size=930, pose=1000, wonderful=True),
         Shot(size=810, pose=VICTREEBEL_LEAPING, wonderful=True),
     ],
     GRIMER: [
@@ -361,19 +360,23 @@ SHOTS: dict[str, list[Shot]] = {
         Shot(size=1000, pose=MUK_HAPPY, wonderful=True),
     ],
     JYNX: [
-        Shot(size=890, pose=1000, wonderful=True),
-        Shot(size=350, pose=1000, multiple=450, wonderful=True),
+        Shot(size=710, pose=750, wonderful=True),
+        Shot(size=860, pose=800, wonderful=True, rule=has(POKEFLUTE, LVL_CAVE)),
+        Shot(size=240, pose=1000, multiple=190, wonderful=True),
+        Shot(size=350, pose=1000, multiple=200, wonderful=True, rule=has(POKEFLUTE, LVL_CAVE)),
         Shot(size=800, pose=JYNX_JOLLY_DANCE, wonderful=True),
         Shot(size=840, pose=JYNX_JOLLY_DANCE, multiple=240, wonderful=True),
     ],
     DITTO: [
-        Shot(size=810, pose=1000, wonderful=True),
-        Shot(size=590, pose=1000, multiple=1120, wonderful=True),
+        Shot(size=400, pose=1000, wonderful=True),
+        Shot(size=800, pose=1000, wonderful=True, rule=has(POKEMON_FOOD, LVL_CAVE)),
+        Shot(size=280, pose=900, multiple=350, wonderful=True),
+        Shot(size=590, pose=1000, multiple=1040, wonderful=True, rule=has(POKEMON_FOOD, LVL_CAVE)),
         Shot(size=520, pose=DITTO_HAPPY, wonderful=True),
-        Shot(size=1000, pose=DITTO_HAPPY, multiple=590, wonderful=True),
+        Shot(size=1000, pose=DITTO_HAPPY, multiple=260, wonderful=True),
     ],
     ARTICUNO: [
-        Shot(size=920, pose=1000, wonderful=True),
+        Shot(size=930, pose=1000, wonderful=True),
         Shot(size=930, pose=ARTICUNO_BEAUTIFUL, wonderful=True),
     ],
     KOFFING: [
@@ -381,22 +384,24 @@ SHOTS: dict[str, list[Shot]] = {
         Shot(size=440, pose=KOFFING_WEIRD_DANCE, wonderful=True),
     ],
     course(BULBASAUR, LVL_CAVE): [
-        Shot(size=1000, pose=1000, wonderful=True),
-        Shot(size=610, pose=1000, multiple=700, wonderful=True),
+        Shot(size=470, pose=1000, wonderful=True),
+        Shot(size=1000, pose=1000, wonderful=True, rule=has(POKEMON_FOOD, LVL_CAVE)),
+        Shot(size=610, pose=750, multiple=500, wonderful=True),
+        Shot(size=520, pose=1000, multiple=700, wonderful=True, rule=has(POKEMON_FOOD, LVL_CAVE)),
     ],
     course(MAGIKARP, LVL_CAVE): [
         Shot(size=370, pose=MAGIKARP_CAVE_WHAT_A_SPLASH, wonderful=True),
     ],
     course(PIKACHU, LVL_CAVE): [
-        Shot(size=540, pose=800, wonderful=True),
+        Shot(size=540, pose=750, wonderful=True),
         Shot(size=650, pose=1000, wonderful=True, special=BALLOON_PIKACHU),
         Shot(size=620, pose=750, wonderful=True, special=FLYING_PIKACHU),
-        Shot(size=980, pose=PIKACHU_CAVE_ZAPS_EVEN_ME, wonderful=True),
-        Shot(size=990, pose=PIKACHU_CAVE_VERY_LIVELY, wonderful=True),
+        Shot(size=1000, pose=PIKACHU_CAVE_ZAPS_EVEN_ME, wonderful=True),
+        Shot(size=1000, pose=PIKACHU_CAVE_VERY_LIVELY, wonderful=True),
     ],
     course(ZUBAT, LVL_CAVE): [
-        Shot(size=510, pose=1000, wonderful=True),
-        Shot(size=400, pose=1000, multiple=220, wonderful=True),
+        Shot(size=360, pose=1000, wonderful=True),
+        Shot(size=400, pose=800, multiple=220, wonderful=True),
     ],
 
     ############
