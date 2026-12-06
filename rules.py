@@ -1,15 +1,13 @@
 from typing import TYPE_CHECKING, override
 from dataclasses import dataclass
-from collections import defaultdict
 
 from rule_builder.rules import Rule, True_, And, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
-from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, photo_event, special_poses, special_pose_scores, \
-    PokemonSnapLocationCategory as Category, RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_NAME_TO_ID, POKEMON_LOCATION_TO_SPECIES
+from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, photo_event, report_count_name, report_score_name,\
+    PokemonSnapLocationCategory as Category, POKEMON_NAME_TO_ID
 from .constants import *
 from .items import PokemonSnapItemCategory as ItemCategory, fragment, course as course_item
 from .options import GoalType, PhotoScoring, IncludeRNGPhotos, PhotoBonusChecks, UseHardLogic
 from .poses import *
-from .shots import SHOTS, Shot
 if TYPE_CHECKING:
     from . import PokemonSnapWorld
 
@@ -702,11 +700,8 @@ LOCATION_RULES = {
     #################
     ## Oak Rewards ##
     #################
-    POKEMON_TOTAL_6:  { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, 6) },
-    POKEMON_TOTAL_22: { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, 22) },
-    POKEMON_TOTAL_40: { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, 40) },
-
-    REPORT_SCORE_24_000:  { Category.REPORT_SCORE: ReportScoreAchievable( 24_000) },
-    REPORT_SCORE_72_500:  { Category.REPORT_SCORE: ReportScoreAchievable( 72_500) },
-    REPORT_SCORE_130_000: { Category.REPORT_SCORE: ReportScoreAchievable(130_000) },
+} | {
+    report_count_name(n): { Category.PHOTO_COUNT: Has(SPECIES_PHOTOGRAPHED, n) } for n in range(1, 64)
+} | {
+    report_score_name(n): { Category.REPORT_SCORE: ReportScoreAchievable(n) } for n in (list(range(1_000, 250_000 + 1, 1_000)) + [72_500])
 }

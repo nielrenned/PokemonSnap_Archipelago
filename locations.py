@@ -74,11 +74,13 @@ class PokemonSnapLocation(Location):
         item.location = self
 
 # Location naming functions
-wonderful   = lambda name:       f'{name}: Good Technique'
-multiple    = lambda name:       f'{name}: Multiple'
-secret_exit = lambda level_name: f'{level_name}: Secret Exit'
-photo_event = lambda name:       f'{name}: Event'
-bonus       = lambda loc_name:   f'{loc_name} 2'
+wonderful    = lambda name:        f'{name}: Good Technique'
+multiple     = lambda name:        f'{name}: Multiple'
+secret_exit  = lambda level_name:  f'{level_name}: Secret Exit'
+photo_event  = lambda name:        f'{name}: Event'
+bonus        = lambda loc_name:    f'{loc_name} 2'
+report_count_name = lambda count:  f'{count} Pokemon Photographed'
+report_score_name = lambda amount: f'{amount:,} PKMN Report Score'
 
 # Alternate ID functions
 wonderful_id    = lambda poke_id:      100 + poke_id
@@ -86,9 +88,9 @@ multiple_id     = lambda poke_id:      200 + poke_id
 special_pose_id = lambda pose_id:      300 + pose_id
 sign_id         = lambda lvl_id:       400 + lvl_id
 secret_exit_id  = lambda lvl_id:       500 + lvl_id
-oak_reward_id   = lambda reward:       600 + reward
+report_count_id = lambda count:        600 + count
 bonus_id        = lambda loc_id: 1_000_000 + loc_id
-
+report_score_id = lambda amount: 2_000_000 + amount
 
 RNG_LOCATIONS = [
     # Volcano
@@ -332,26 +334,13 @@ for level in [LVL_TUNNEL, LVL_RIVER, LVL_VALLEY]:
     location_tables[level].append(PokemonSnapLocationData(id, name, PokemonSnapLocationCategory.SECRET_EXIT))
 
 
-OAK_SCORE_REWARDS = {
-    REPORT_SCORE_24_000:  1, # Normally unlocks Pokemon Food
-    REPORT_SCORE_72_500:  2, # Normally unlocks Pester Ball
-    REPORT_SCORE_130_000: 3, # Normally unlocks PokeFlute
-}
+# Add the report score locations
+for amount in list(range(1_000, 250_000 + 1, 1_000)) + [72_500]:
+    location_tables[START_GAME].append(PokemonSnapLocationData(report_score_id(amount), report_score_name(amount), PokemonSnapLocationCategory.REPORT_SCORE))
 
-OAK_COUNT_REWARDS = {
-    POKEMON_TOTAL_6 : 4, # Normally unlocks Tunnel
-    POKEMON_TOTAL_22: 5, # Normally unlocks River
-    POKEMON_TOTAL_40: 6, # Normally unlocks Valley
-}
-
-OAK_REWARDS = OAK_SCORE_REWARDS | OAK_COUNT_REWARDS
-
-# Add the oak rewards
-for name, id in OAK_SCORE_REWARDS.items():
-    location_tables[START_GAME].append(PokemonSnapLocationData(oak_reward_id(id), name, PokemonSnapLocationCategory.REPORT_SCORE))
-
-for name, id in OAK_COUNT_REWARDS.items():
-    location_tables[START_GAME].append(PokemonSnapLocationData(oak_reward_id(id), name, PokemonSnapLocationCategory.PHOTO_COUNT))
+# Add the report count locations
+for count in range(1, 63 + 1):
+    location_tables[START_GAME].append(PokemonSnapLocationData(report_count_id(count), report_count_name(count), PokemonSnapLocationCategory.PHOTO_COUNT))
 
 # Must be done last: add the bonus locations
 for region, location_data_list in location_tables.items():
