@@ -3,7 +3,7 @@ from ..report_score import achievable_report_score
 
 class TestNormalReportScore(PokemonSnapTestBase):
     options = { 
-        'report_score_total': 'true',
+        'report_score_goal': 'max',
     }
 
     def test_max_report_score_achievable(self):
@@ -18,7 +18,7 @@ class TestNormalReportScore(PokemonSnapTestBase):
 
 class TestHardReportScore(PokemonSnapTestBase):
     options = { 
-        'report_score_total': 'true',
+        'report_score_goal': 'max',
         'hard_logic': 'true'
     }
 
