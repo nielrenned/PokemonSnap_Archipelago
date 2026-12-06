@@ -299,6 +299,7 @@ class PokemonReportScoreGoal(NamedRange):
     """
     Adds checks for completing PKMN Report score milestones.
     This setting specifies the score (in thousands) at which you'll get the final check.
+    Hard logic can make these checks _very_ hard.
 
     For example, setting this to 125 would grant your final check at 125,000.
     Other settings may have a slight effect on this value, e.g. hard logic off brings the max down.

@@ -131,6 +131,8 @@ class PokemonSnapWorld(World):
 
         score_goal, score_step = self.options.report_score_goal.value, self.options.report_score_step.value
         if self.options.report_score_goal.value > 0:
+            if not self.options.hard_logic:
+                score_goal = max(score_goal, 225) # Cap score goal for "normal" logic
             self.enabled_location_categories.add(PokemonSnapLocationCategory.REPORT_SCORE)
             self.enabled_report_score_checks.add(report_score_name(score_goal * 1000))
             if score_step == PokemonReportScoreStep.special_range_names['vanilla']:

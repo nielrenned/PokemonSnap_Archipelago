@@ -95,7 +95,7 @@ def build_scores_by_species(world):
     if not world.options.hard_checks: exclusions.update(HARD_LOCATIONS)
     if not world.options.rng_checks:  exclusions.update(RNG_LOCATIONS)
 
-    fudge_multiplier = 0.93 if world.options.hard_logic else 0.85
+    fudge_multiplier = 0.95 if world.options.hard_logic else 0.75
     mult_wo_wdfl = world.options.photo_scoring.value in (PhotoScoring.option_separate, PhotoScoring.option_separate_unlocks)
     boolean_pairs = [(False, False), (True, False), (True, True)]
     if mult_wo_wdfl:
