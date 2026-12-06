@@ -10,7 +10,7 @@ class TestNormalReportScore(PokemonSnapTestBase):
         all_state = self.multiworld.get_all_state()
         max_score = achievable_report_score(self.world, all_state)
         print(f'Max report score in logic: {max_score}')
-        self.assertGreaterEqual(max_score, 225_000)
+        self.assertGreaterEqual(max_score, 220_000)
 
     def test_stored_report_score_is_current(self):
         state = self.multiworld.get_all_state()

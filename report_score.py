@@ -4,7 +4,7 @@ from rule_builder.rules import CanReachLocation, CollectionState, True_
 from worlds.AutoWorld import LogicMixin
 from .constants import GAME_NAME
 from .locations import special_pose_scores, regular_pose, wonderful, multiple, \
-    HARD_LOCATIONS, RNG_LOCATIONS, POKEMON_LOCATION_TO_SPECIES, PokemonSnapLocationCategory as Category
+    HARD_LOCATIONS, HARD_POSES, RNG_LOCATIONS, RNG_POSES, POKEMON_LOCATION_TO_SPECIES, PokemonSnapLocationCategory as Category
 from .options import PhotoScoring
 from .rules import LOCATION_RULES, wonderful_requirement, multiple_requirement
 from .poses import PokemonSnapPoseData
@@ -92,8 +92,10 @@ def build_scores_by_species(world):
     and here the tuples represent (wonderful, multiple) scoring.
     '''
     exclusions = set()
-    if not world.options.hard_checks: exclusions.update(HARD_LOCATIONS)
-    if not world.options.rng_checks:  exclusions.update(RNG_LOCATIONS)
+    if not world.options.include_hard_photos: exclusions.update(HARD_LOCATIONS)
+    if not world.options.include_hard_poses:  exclusions.update(HARD_POSES)
+    if not world.options.include_rng_photos:  exclusions.update(RNG_LOCATIONS)
+    if not world.options.include_rng_poses:   exclusions.update(RNG_POSES)
 
     fudge_multiplier = 0.95 if world.options.hard_logic else 0.75
     mult_wo_wdfl = world.options.photo_scoring.value in (PhotoScoring.option_separate, PhotoScoring.option_separate_unlocks)

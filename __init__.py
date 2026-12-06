@@ -70,9 +70,9 @@ class PokemonSnapWorld(World):
     topology_present: bool = True
 
     enabled_location_categories: set[PokemonSnapLocationCategory]
-    enabled_regular_poses: set[PokemonSnapLocation] = set()
-    enabled_report_score_checks: set[PokemonSnapLocation] = set()
-    enabled_report_count_checks: set[PokemonSnapLocation] = set()
+    enabled_regular_poses: set[PokemonSnapLocation]
+    enabled_report_score_checks: set[PokemonSnapLocation]
+    enabled_report_count_checks: set[PokemonSnapLocation]
     required_client_version = (0, 6, 7)
     item_name_to_id = PokemonSnapItem.get_name_to_id()
     location_name_to_id = PokemonSnapLocation.get_name_to_id()
@@ -84,6 +84,9 @@ class PokemonSnapWorld(World):
     def __init__(self, multiworld: MultiWorld, player: int):
         super().__init__(multiworld, player)
         self.enabled_location_categories = set()
+        self.enabled_regular_poses = set()
+        self.enabled_report_score_checks = set()
+        self.enabled_report_count_checks = set()
 
     def generate_early(self):
         # Deprecated options
@@ -132,7 +135,7 @@ class PokemonSnapWorld(World):
         score_goal, score_step = self.options.report_score_goal.value, self.options.report_score_step.value
         if self.options.report_score_goal.value > 0:
             if not self.options.hard_logic:
-                score_goal = max(score_goal, 225) # Cap score goal for "normal" logic
+                score_goal = min(score_goal, 220) # Cap score goal for "normal" logic
             self.enabled_location_categories.add(PokemonSnapLocationCategory.REPORT_SCORE)
             self.enabled_report_score_checks.add(report_score_name(score_goal * 1000))
             if score_step == PokemonReportScoreStep.special_range_names['vanilla']:
