@@ -649,11 +649,11 @@ LOCATION_RULES = {
     VALLEY_SIGN:           { Category.POKEMON_SIGN: Has(SIGN_DETECTOR) },
     LVL_VALLEY:            { Category.SECRET_EXIT:  has(PESTER_BALL, LVL_VALLEY) },
     # Regular Poses
-    SQUIRTLE_SHELL:                { Category.REGULAR_POSE: _NO_ITEMS },
+    SQUIRTLE_SHELL:                { Category.REGULAR_POSE: has(POKEMON_FOOD, LVL_VALLEY) | has(PESTER_BALL, LVL_VALLEY) | _HARD_LOGIC_ON },
     SQUIRTLE_WITHDRAW:             { Category.REGULAR_POSE: _NO_ITEMS },
     SQUIRTLE_PESTER:               { Category.REGULAR_POSE: has(PESTER_BALL, LVL_VALLEY) },
     SQUIRTLE_COMING_OUT:           { Category.REGULAR_POSE: _NO_ITEMS },
-    SQUIRTLE_HAPPY:                { Category.REGULAR_POSE: has(POKEMON_FOOD, LVL_VALLEY) | Has(DASH_ENGINE) | _HARD_LOGIC_ON },
+    SQUIRTLE_HAPPY:                { Category.REGULAR_POSE: has(POKEMON_FOOD, LVL_VALLEY) | _HARD_LOGIC_ON },
     SANDSHREW_PESTER:              { Category.REGULAR_POSE: has(PESTER_BALL, LVL_VALLEY) },
     SANDSHREW_JOLLY:               { Category.REGULAR_POSE: has(PESTER_BALL, LVL_VALLEY) & has(POKEMON_FOOD, LVL_VALLEY) },
     SANDSHREW_POP_UP:              { Category.REGULAR_POSE: has(PESTER_BALL, LVL_VALLEY) },
