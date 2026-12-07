@@ -329,10 +329,11 @@ class PokemonSnapWorld(World):
             return SIMPLE_TRASH_ITEM_NAME
 
     def collect_item(self, state, item, remove=False):
-        # This helps with Universal Tracker Go Mode detection.
+        # This helps with Universal Tracker Go Mode / available location detection.
         if (
             (item.name in POKEMON_PIC_NAMES and self.options.goal_type == GoalType.option_pokemon_pictures) or
-            (item.name in SIGN_PIC_NAMES and self.options.goal_type == GoalType.option_signs)
+            (item.name in SIGN_PIC_NAMES and self.options.goal_type == GoalType.option_signs) or
+            item.name == FILM_UPGRADE
         ):
             return item.name
         return super().collect_item(state, item, remove)
