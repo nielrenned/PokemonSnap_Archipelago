@@ -1,11 +1,10 @@
 from dataclasses import dataclass
-from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Toggle, OptionSet, OptionGroup, StartInventoryPool, NamedRange, Range, Visibility
+from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Toggle, OptionSet, OptionGroup, StartInventoryPool, NamedRange, Range, Visibility, OptionError
 from .addresses import CAMERA_INVERSION_OPTION_INVERTED, CAMERA_INVERSION_OPTION_NORMAL
 
 import random
 
 class EnhancedOptionSet(OptionSet):
-
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         if cls.valid_keys:
@@ -15,7 +14,9 @@ class EnhancedOptionSet(OptionSet):
                     keys.append(meta)
             cls.valid_keys = keys
 
-    def __init__(self, value):
+    def __init__(self, value, random_str=None):
+        if random_str:
+            value = [random.choice([k for k in self.valid_keys if not k.startswith('_')])]
         if isinstance(value, list):
             value = [x.title() if x.title() in ('_All', '_Random') else x for x in value]
 
@@ -25,8 +26,16 @@ class EnhancedOptionSet(OptionSet):
             if "_Random" in value:
                 value = [v for v in value if v != "_Random"]
                 value += [k for k in sorted(self.valid_keys) if not k.startswith("_") and random.getrandbits(1)]
+                if len(value) == 0: value = [random.choice([k for k in self.valid_keys if not k.startswith('_')])]
 
         super().__init__(set(value))
+
+    def verify(self, world, player_name, plando_options):
+        super().verify(world, player_name, plando_options)
+        if not self.value:
+            raise OptionError(
+                f"rainbow_cloud_unlocks for {player_name} must include at least one of: "
+                f"{', '.join(sorted(self._valid_keys))}")
 
 
 class RainbowCloudUnlocks(EnhancedOptionSet):
@@ -64,7 +73,7 @@ class SignsRequired(Range):
     it will be overridden to be the default.
     """
     display_name = "Signs Required"
-    range_start = 1
+    range_start = 0
     range_end = 6
     default = 6
 
@@ -72,7 +81,6 @@ class SignsRequired(Range):
 class ExtraSignPictures(Range):
     """
     Determines how many extra Sign Pictures to add to the pool.
-    Only matters if Goal Type is set to "Signs"
     """
     display_name = "Extra Sign Pictures"
     default     = 0
@@ -88,7 +96,7 @@ class PokemonRequired(Range):
     it will be overridden to be the default.
     """
     display_name = "Pokemon Required"
-    range_start = 1
+    range_start = 0
     range_end = 63
     default = 50
 
@@ -96,7 +104,6 @@ class PokemonRequired(Range):
 class ExtraPokemonPictures(Range):
     """
     Determines how many extra Pokemon Pictures to add to the pool.
-    Only matters if Goal Type is set to "Pokemon"
     """
     display_name = "Extra Pokemon Pictures"
     default     = 0
@@ -126,7 +133,7 @@ class PokemonReportCountGoal(NamedRange):
     display_name = "PKMN Report Photo Count Goal"
     default = 40
     range_start = 0
-    range_end = 63
+    range_end = 62
     special_range_names = {
         'none': 0,
         'vanilla': default,
@@ -146,7 +153,7 @@ class PokemonReportCountStep(NamedRange):
     display_name = "PKMN Report Photo Count Step"
     default = -1
     range_start = -1
-    range_end = 63
+    range_end = 62
     special_range_names = {
         'none': 0,
         'vanilla': default,
@@ -174,7 +181,7 @@ class PokemonReportScoreGoal(NamedRange):
     Hard logic can make these checks _very_ hard.
 
     For example, setting this to 125 would grant your final check at 125,000.
-    Some settings automatically lower this, e.g. normal logic caps this at 220,000.
+    Some settings automatically lower this, e.g. normal logic caps this at 200,000.
 
     If "PKMN Report Score" is one of your Rainbow Cloud unlocks and this option is set to 0, 
     it will be overridden to be the default.
@@ -182,7 +189,7 @@ class PokemonReportScoreGoal(NamedRange):
     display_name = "PKMN Report Score Goal"
     default = 130
     range_start = 0
-    range_end = 250
+    range_end = 240
     special_range_names = {
         'none': 0,
         'vanilla': default,
@@ -202,7 +209,7 @@ class PokemonReportScoreStep(NamedRange):
     display_name = "PKMN Report Score Step"
     default = -1
     range_start = -1
-    range_end = 250
+    range_end = 240
     special_range_names = {
         'none': 0,
         'vanilla': default,

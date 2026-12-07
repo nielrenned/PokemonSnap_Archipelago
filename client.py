@@ -17,7 +17,7 @@ from .constants import *
 from .emu import PokemonSnapGenericEmuClient
 from .items import item_dictionary, SIGN_PIC_NAMES, POKEMON_PIC_NAMES, fragment, unfragment
 from .locations import wonderful_id as wdfl_id, multiple_id as mult_id, special_pose_id, regular_pose_id as pose_id, secret_exit_id, sign_id, bonus_id, report_count_id, report_score_id, POKEMON_TO_SLOTS, POKEMON_IN_MULTIPLE_LEVELS
-from .options import PhotoScoring, PressLToStop, PhotoBonusChecks, GoalType
+from .options import PhotoScoring, PressLToStop, PhotoBonusChecks, RainbowCloudUnlocks
 
 class PokemonSnapReportScore(NamedTuple):
     special_bonus: int
@@ -298,10 +298,19 @@ class PokemonSnapClient:
             elif name == PROG_SCORING:
                 prog_scoring_count += 1
 
-        met_sign_goal    = ctx.slot_data["goal_type"] == GoalType.option_signs            and sign_pic_count >= ctx.slot_data["signs_required"]
-        met_pokemon_goal = ctx.slot_data["goal_type"] == GoalType.option_pokemon_pictures and pokemon_pic_count >= ctx.slot_data["pokemon_required"]
+        REPORT_KEY = f'POKEMON_SNAP_PKMN_REPORT_{ctx.team}_{ctx.slot}'
+        pkmn_report = ctx.stored_data.get(REPORT_KEY, {})
+        report_count = sum(1 for value in pkmn_report.values() if value['score'] > 0)
+        report_score = sum(value['score'] for value in pkmn_report.values())
 
-        if met_sign_goal or met_pokemon_goal:
+        can_reach_rainbow_cloud = (
+            (RainbowCloudUnlocks.POKEMON_PICTURES not in ctx.slot_data['rainbow_cloud_unlocks']  or pokemon_pic_count >= ctx.slot_data["pokemon_pictures_required"]) and
+            (RainbowCloudUnlocks.SIGN_PICTURES not in ctx.slot_data['rainbow_cloud_unlocks']     or sign_pic_count >= ctx.slot_data["sign_pictures_required"]) and
+            (RainbowCloudUnlocks.PKMN_REPORT_COUNT not in ctx.slot_data['rainbow_cloud_unlocks'] or report_count >= ctx.slot_data["report_count_goal"]) and
+            (RainbowCloudUnlocks.PKMN_REPORT_SCORE not in ctx.slot_data['rainbow_cloud_unlocks'] or report_score >= ctx.slot_data["report_score_goal"] * 1000)
+        )
+
+        if can_reach_rainbow_cloud:
             course_mask |= 1 << addr.COURSE_IDS[LVL_CLOUD]
             if self.should_play_cloud_dialog:
                 self.should_play_cloud_dialog = False
@@ -332,25 +341,20 @@ class PokemonSnapClient:
         if not change_pending and (not change_acked or (camera_inversion_flags & 0x01) != self.camera_inversion):
             camera_inversion_flags = self.camera_inversion | addr.CAMERA_INVERSION_REQUEST_FLAG
 
-        REPORT_KEY = f'POKEMON_SNAP_PKMN_REPORT_{ctx.team}_{ctx.slot}'
-        pkmn_report = ctx.stored_data.get(REPORT_KEY, {})
-        report_count = sum(1 for value in pkmn_report.values() if value['score'] > 0)
-        report_score = sum(value['score'] for value in pkmn_report.values())
-
         await emu.write(ctx, [
             (addr.CAN_USE_MASK, [can_use_mask], "u32"),
             (addr.CAN_USE_PER_COURSE_MASK, can_use_per_course_mask, "u32"),
             (addr.COURSE_UNLOCK_MASK, [course_mask], "u32"),
             (addr.MAX_FILM, [film], "u32"),
             (addr.CAMERA_INVERSION, [camera_inversion_flags], "u32"),
-            (addr.POKEMON_PIC_COUNT, [pokemon_pic_count], "u32"),
-            (addr.SIGN_PIC_COUNT, [sign_pic_count], "u32"),
-            (addr.POKEMON_PIC_GOAL, [ctx.slot_data['pokemon_required']], "u32"),
-            (addr.SIGN_PIC_GOAL, [ctx.slot_data['signs_required']], "u32"),
+            (addr.POKEMON_PIC_COUNT,  [pokemon_pic_count], "u32"),
+            (addr.SIGN_PIC_COUNT,     [sign_pic_count], "u32"),
             (addr.REPORT_COUNT_TOTAL, [report_count], "u32"),
-            (addr.REPORT_COUNT_GOAL, [ctx.slot_data['report_count_goal']], "u32"),
             (addr.REPORT_SCORE_TOTAL, [report_score], "u32"),
-            (addr.REPORT_SCORE_GOAL, [ctx.slot_data['report_score_goal'] * 1000], "u32"),
+            (addr.POKEMON_PIC_GOAL,  [ctx.slot_data['pokemon_pictures_required'] if RainbowCloudUnlocks.POKEMON_PICTURES  in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
+            (addr.SIGN_PIC_GOAL,     [ctx.slot_data['sign_pictures_required']    if RainbowCloudUnlocks.SIGN_PICTURES     in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
+            (addr.REPORT_COUNT_GOAL, [ctx.slot_data['report_count_goal']         if RainbowCloudUnlocks.PKMN_REPORT_COUNT in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
+            (addr.REPORT_SCORE_GOAL, [ctx.slot_data['report_score_goal'] * 1000  if RainbowCloudUnlocks.PKMN_REPORT_SCORE in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
         ])
     
     def append_photo_log(self, record: dict) -> None:
