@@ -28,14 +28,14 @@ class PokemonSnapReportScoreLogic(LogicMixin):
         return score
 
 
-def achievable_report_score(world, state: CollectionState):
+def achievable_pokemon_scores(world, state: CollectionState) -> dict[str, int]:
     if not getattr(world, 'scores_by_species', False):
-        return 0
+        return {}
 
-    total = 0
     wdfl = world.wonderful_requirement(state)
     mult = world.multiple_requirement(state)
-    for _, locations in world.scores_by_species.items():
+    best_by_species = {}
+    for species, locations in world.scores_by_species.items():
         max_score = 0
         for reachable, scores in locations.items():
             if not reachable(state): continue
@@ -43,8 +43,12 @@ def achievable_report_score(world, state: CollectionState):
                 if rule(state):
                     max_score = max(max_score, score)
                     break
-        total += max_score
-    return total
+        best_by_species[species] = max_score
+    return best_by_species
+
+
+def achievable_report_score(world, state: CollectionState):
+    return sum(achievable_pokemon_scores(world, state).values())
 
 
 def build_scores_by_species(world):
