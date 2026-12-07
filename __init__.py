@@ -13,7 +13,7 @@ from .items import PokemonSnapItem, PokemonSnapItemCategory, key_item_names, use
     _all_items, build_item_pool, build_required_item_pool, PokemonSnapItemData, item_dictionary, event_item, \
     POKEMON_PIC_NAMES, SIGN_PIC_NAMES, POKEMON_EVENT_NAMES
 from .locations import PokemonSnapLocation, PokemonSnapLocationCategory, \
-    location_tables, bonus, wonderful, photo_event, report_score_name, report_count_name, \
+    location_tables, bonus, wonderful, photo_event, goal_event, report_score_name, report_count_name, \
     RNG_LOCATIONS, HARD_LOCATIONS, POKEMON_TO_SLOTS
 from .options import PokemonSnapOption, PhotoBonusChecks, FillerItemNamingScheme, PressLToStop, RainbowCloudUnlocks, \
     PokemonRequired, SignsRequired, PokemonReportScoreGoal, PokemonReportScoreStep, PokemonReportCountGoal, \
@@ -213,6 +213,13 @@ class PokemonSnapWorld(World):
             self.create_extra_locations(len(self.multiworld.get_locations(self.player)))
         elif location_count < required_count:
             self.create_extra_locations(required_count - location_count)
+
+        # Make the Pokemon Report Score show in the spoiler log
+        if RainbowCloudUnlocks.PKMN_REPORT_SCORE in self.options.rainbow_cloud_unlocks.value:
+            event_name = goal_event(report_score_name(self.options.report_score_goal.value * 1000))
+            event = PokemonSnapLocation(self.player, event_name, PokemonSnapLocationCategory.GOAL_EVENT, None, regions[START_GAME])
+            event.place_locked_item(PokemonSnapItem(REPORT_SCORE_GOAL_EVENT, ItemClassification.progression, None, self.player))
+            regions[START_GAME].locations.append(event)
 
         # Connect Regions
         def create_connection(from_region: str, to_region: str):

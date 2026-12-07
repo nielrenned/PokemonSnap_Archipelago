@@ -181,3 +181,4 @@ POKEMON_PIC_NAME = "Pokemon Picture"
 SIMPLE_TRASH_ITEM_NAME = "Bad Picture"
 
 SPECIES_PHOTOGRAPHED = "Species Photographed"
+REPORT_SCORE_GOAL_EVENT = "PKMN Report Score Goal"

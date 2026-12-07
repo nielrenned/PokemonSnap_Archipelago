@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, override
 from dataclasses import dataclass
 
 from rule_builder.rules import Rule, True_, And, Has, HasGroup, CanReachLocation, CollectionState, OptionFilter
-from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, photo_event, report_count_name, report_score_name,\
+from .locations import wonderful, multiple, secret_exit, course, bonus, regular_pose, photo_event, goal_event, report_count_name, report_score_name,\
     PokemonSnapLocationCategory as Category, POKEMON_NAME_TO_ID
 from .constants import *
 from .items import PokemonSnapItemCategory as ItemCategory, fragment, course as course_item
@@ -88,7 +88,9 @@ def set_rules(world: "PokemonSnapWorld"):
     if RainbowCloudUnlocks.PKMN_REPORT_COUNT in world.options.rainbow_cloud_unlocks.value:
         cloud_unlock &= Has(SPECIES_PHOTOGRAPHED, world.options.report_count_goal.value)
     if RainbowCloudUnlocks.PKMN_REPORT_SCORE in world.options.rainbow_cloud_unlocks.value:
-        cloud_unlock &= ReportScoreAchievable(world.options.report_score_goal.value * 1000)
+        score_goal = world.options.report_score_goal.value * 1000
+        world.set_rule(world.get_location(goal_event(report_score_name(score_goal))), ReportScoreAchievable(score_goal))
+        cloud_unlock &= Has(REPORT_SCORE_GOAL_EVENT)
     if RainbowCloudUnlocks.SIGN_PICTURES in world.options.rainbow_cloud_unlocks.value:
         cloud_unlock &= HasGroup(ItemCategory.SIGN_PIC.value, world.options.sign_pictures_required.value)
     if RainbowCloudUnlocks.POKEMON_PICTURES in world.options.rainbow_cloud_unlocks.value:

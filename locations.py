@@ -22,6 +22,9 @@ class PokemonSnapLocationCategory(IntEnum):
     # for when there aren't enough locations in the pool
     BONUS_LOCATION = 10
 
+    # Rainbow Cloud report goal reached (event, shown in the spoiler)
+    GOAL_EVENT = 11
+
 
 class PokemonSnapLocationData(NamedTuple):
     id: int
@@ -78,6 +81,7 @@ wonderful    = lambda name:        f'{name}: Good Technique'
 multiple     = lambda name:        f'{name}: Multiple'
 secret_exit  = lambda level_name:  f'{level_name}: Secret Exit'
 photo_event  = lambda name:        f'{name} Photographed'
+goal_event   = lambda name:        f'{name} (Goal)'
 bonus        = lambda loc_name:    f'{loc_name} 2'
 report_count_name = lambda count:  f'{count} Pokemon Photographed'
 report_score_name = lambda amount: f'{amount:,} PKMN Report Score'
