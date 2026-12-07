@@ -36,3 +36,12 @@ class PokemonSnapGenericCommandProcessor(ClientCommandProcessor):
             client.camera_inversion = 1 - client.camera_inversion if client.camera_inversion is not None else 1
             inversion = 'Inverted' if client.camera_inversion == 0 else 'Normal'
             logger.info(f'Camera controls set to {inversion}')
+
+    def _cmd_score_hints(self, count: str = '3'):
+        """Hints which Pokemon scores can be improved by the most amount."""
+        if not count.isdigit():
+            logger.info('Usage /score_hints [count]')
+        if (client := self._get_client()) is not None:
+            improvements = list(filter(lambda t: t[1] > 0, sorted(client.get_photo_hints(self.ctx), key=lambda t: -t[1])))
+            for pokemon, score in improvements[:int(count)]:
+                logger.info(f'{pokemon} can be improved by {score}')

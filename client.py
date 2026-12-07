@@ -18,6 +18,7 @@ from .emu import PokemonSnapGenericEmuClient
 from .items import item_dictionary, SIGN_PIC_NAMES, POKEMON_PIC_NAMES, fragment, unfragment
 from .locations import wonderful_id as wdfl_id, multiple_id as mult_id, special_pose_id, regular_pose_id as pose_id, secret_exit_id, sign_id, bonus_id, report_count_id, report_score_id, POKEMON_TO_SLOTS, POKEMON_IN_MULTIPLE_LEVELS
 from .options import PhotoScoring, PressLToStop, PhotoBonusChecks, RainbowCloudUnlocks
+from .report_score import achievable_pokemon_scores
 
 class PokemonSnapReportScore(NamedTuple):
     special_bonus: int
@@ -356,6 +357,26 @@ class PokemonSnapClient:
             (addr.REPORT_COUNT_GOAL, [ctx.slot_data['report_count_goal']         if RainbowCloudUnlocks.PKMN_REPORT_COUNT in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
             (addr.REPORT_SCORE_GOAL, [ctx.slot_data['report_score_goal'] * 1000  if RainbowCloudUnlocks.PKMN_REPORT_SCORE in ctx.slot_data['rainbow_cloud_unlocks'] else 0], "u32"),
         ])
+
+    def get_photo_hints(self, ctx: CommonContext) -> list[tuple[str, int]]:
+        # Logic lives in Universal Tracker's regenerated world; without UT there is nothing to compare against
+        tracker_core = getattr(ctx, 'tracker_core', None)
+        world = tracker_core.get_current_world() if tracker_core is not None else None
+        if world is None:
+            logger.info('Photo hints require Universal Tracker with your YAML installed.')
+            return []
+        state = ctx.updateTracker().state
+        if state is None:
+            return []
+
+        REPORT_KEY = f'POKEMON_SNAP_PKMN_REPORT_{ctx.team}_{ctx.slot}'
+        pkmn_report = ctx.stored_data.get(REPORT_KEY) or {}
+        achievable_scores = achievable_pokemon_scores(world, state)
+        deltas = []
+        for species, max_score in achievable_scores.items():
+            current_score = pkmn_report.get(species, {}).get('score', 0)
+            deltas.append((species, max_score - current_score))
+        return deltas
     
     def append_photo_log(self, record: dict) -> None:
         if self.photo_log_path is None: return
