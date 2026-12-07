@@ -37,7 +37,7 @@ jobs:
       - name: Run tests
         run: |
           cd Archipelago
-          python -m pytest worlds/pokemon_snap/test
+          AP_TEST_WORLDS=pokemon_snap pytest test/general test/multiworld worlds/pokemon_snap
       - name: Build .apworld
         run: |
           cd Archipelago
