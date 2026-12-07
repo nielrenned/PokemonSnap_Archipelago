@@ -1,19 +1,61 @@
 from dataclasses import dataclass
-from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Toggle, OptionGroup, StartInventoryPool, NamedRange, Range, Visibility
+from Options import Choice, DefaultOnToggle, PerGameCommonOptions, Toggle, OptionSet, OptionGroup, StartInventoryPool, NamedRange, Range, Visibility, OptionError
 from .addresses import CAMERA_INVERSION_OPTION_INVERTED, CAMERA_INVERSION_OPTION_NORMAL
 
+import random
 
-class GoalType(Choice):
+class EnhancedOptionSet(OptionSet):
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        if cls.valid_keys:
+            keys = list(cls.valid_keys)
+            for meta in ("_All", "_Random"):
+                if meta not in keys:
+                    keys.append(meta)
+            cls.valid_keys = keys
+
+    def __init__(self, value, random_str=None):
+        if random_str:
+            value = [random.choice([k for k in self.valid_keys if not k.startswith('_')])]
+        if isinstance(value, list):
+            value = [x.title() if x.title() in ('_All', '_Random') else x for x in value]
+
+            if "_All" in value:
+                value = [k for k in self.valid_keys if not k.startswith("_")]
+
+            if "_Random" in value:
+                value = [v for v in value if v != "_Random"]
+                value += [k for k in sorted(self.valid_keys) if not k.startswith("_") and random.getrandbits(1)]
+                if len(value) == 0: value = [random.choice([k for k in self.valid_keys if not k.startswith('_')])]
+
+        super().__init__(set(value))
+
+    def verify(self, world, player_name, plando_options):
+        super().verify(world, player_name, plando_options)
+        if not self.value:
+            raise OptionError(
+                f"'{self.display_name}' for '{player_name}' must include at least one of: " + ', '.join(sorted(self.valid_keys))
+            )
+
+
+class RainbowCloudUnlocks(EnhancedOptionSet):
     """
-    Determines what is required to unlock The Rainbow Cloud where Mew (the Goal Condtion) lives.
-    Note: If significantly lowering requirements, we recommend disabling the # pokemon and score cehcks
-    - signs: What is used in Vanilla Pokemon Snap - spread accross the multiworlds. Can be adjusted.
-    - pokemon_pictures: A number of Pokemon Pictures spread accross the multiworlds.  Can be adjusted.
+    Select one or more goals to unlock Rainbow Cloud. Then submit a picture of Mew to beat the game.
+
+    - Pokemon Pictures: Find the number of Pokemon Pictures specified by the pokemon_pictures_required option (in the multiworld).
+    - Sign Pictures: Find the number of Sign Pictures specified by the sign_pictures_required option (in the multiworld).
+    - PKMN Report Count: Photograph the number of Pokemon specified by the report_count_goal option.
+    - PKMN Report Score: Reach the report score total specified by report_score_goal option.
     """
-    display_name = "Goal Type"
-    default = 1
-    option_signs = 0
-    option_pokemon_pictures = 1
+
+    POKEMON_PICTURES = "Pokemon Pictures"
+    SIGN_PICTURES = "Sign Pictures"
+    PKMN_REPORT_COUNT = "PKMN Report Count"
+    PKMN_REPORT_SCORE = "PKMN Report Score"
+
+    default = [POKEMON_PICTURES]
+    valid_keys = [POKEMON_PICTURES, SIGN_PICTURES, PKMN_REPORT_SCORE, PKMN_REPORT_COUNT]
+    display_name = "Rainbow Cloud Unlocks"
 
 
 class WonderfulMewRequired(Toggle):
@@ -26,11 +68,13 @@ class WonderfulMewRequired(Toggle):
 
 class SignsRequired(Range):
     """
-    Determines the number of Sign Pictures required to unlock the Rainbow Cloud.
-    Only matters if Goal Type is set to "Signs"
+    Determines the number of Sign Pictures required to unlock the Rainbow Cloud, if required.
+
+    If "Sign Pictures" is one of your Rainbow Cloud unlocks and this option is set to 0, 
+    it will be overridden to be the default.
     """
     display_name = "Signs Required"
-    range_start = 1
+    range_start = 0
     range_end = 6
     default = 6
 
@@ -38,7 +82,6 @@ class SignsRequired(Range):
 class ExtraSignPictures(Range):
     """
     Determines how many extra Sign Pictures to add to the pool.
-    Only matters if Goal Type is set to "Signs"
     """
     display_name = "Extra Sign Pictures"
     default     = 0
@@ -48,11 +91,13 @@ class ExtraSignPictures(Range):
 
 class PokemonRequired(Range):
     """
-    Determines the number of Pokemon Pictures required to unlock the Rainbow Cloud.
-    Only matters if Goal Type is set to "Pokemon"
+    Determines the number of Pokemon Pictures required to unlock the Rainbow Cloud, if required.
+    
+    If "Pokemon Pictures" is one of your Rainbow Cloud unlocks and this option is set to 0, 
+    it will be overridden to be the default.
     """
     display_name = "Pokemon Required"
-    range_start = 1
+    range_start = 0
     range_end = 63
     default = 50
 
@@ -60,12 +105,119 @@ class PokemonRequired(Range):
 class ExtraPokemonPictures(Range):
     """
     Determines how many extra Pokemon Pictures to add to the pool.
-    Only matters if Goal Type is set to "Pokemon"
     """
     display_name = "Extra Pokemon Pictures"
     default     = 0
     range_start = 0
     range_end   = 20
+
+
+class DeprecatedPokemonReportPhotoCount(Toggle):
+    """
+    This option is deprecated. Use report_count_goal and report_count_step instead.
+
+    Include the three photo count rewards from Professor Oak as checks. 
+    They are rewarded for having 6, 22, and 40 pictures in your PKMN Report.
+    """
+    display_name = "[Deprecated] PKMN Report Photo Rewards"
+    visibility = Visibility.none
+
+
+class PokemonReportCountGoal(NamedRange):
+    """
+    Adds checks for completing PKMN Report count milestones.
+    This setting specifies the count at which you'll get the final check.
+
+    If "PKMN Report Count" is one of your Rainbow Cloud unlocks and this option is set to 0, 
+    it will be overridden to be the default.
+    """
+    display_name = "PKMN Report Photo Count Goal"
+    default = 40
+    range_start = 0
+    range_end = 62
+    special_range_names = {
+        'none': 0,
+        'vanilla': default,
+        'max': range_end
+    }
+
+
+class PokemonReportCountStep(NamedRange):
+    """
+    If you have a PKMN Report count goal, specifies the step interval at which your checks are placed.
+    For example, if you set your count goal to 50 and this setting to 10, you will have checks at
+    10, 20, 30, 40, and 50 pokemon in the PKMN Report
+    You will always get a check at your goal regardless of this setting.
+
+    A value of -1 means to use the vanilla report count checks, i.e. 6, 22, and 40.
+    """
+    display_name = "PKMN Report Photo Count Step"
+    default = -1
+    range_start = -1
+    range_end = 62
+    special_range_names = {
+        'none': 0,
+        'vanilla': default,
+        'abundant': 5,
+        'common': 10,
+        'rare': 20
+    }
+
+
+class DeprecatedPokemonReportTotalScore(Toggle):
+    """
+    This option is deprecated. Use report_score_goal and report_score_step instead.
+
+    Include the three PKMN Report score checkpoint rewards from Professor Oak as checks. 
+    They are rewarded for having a score of 24,000, 72,500, and 130,000 in your PKMN Report.
+    """
+    display_name = "[Deprecated] PKMN Report Score Rewards"
+    visibility = Visibility.none
+
+
+class PokemonReportScoreGoal(NamedRange):
+    """
+    Adds checks for completing PKMN Report score milestones.
+    This setting specifies the score (in thousands) at which you'll get the final check.
+    Hard logic can make these checks _very_ hard.
+
+    For example, setting this to 125 would grant your final check at 125,000.
+    Some settings automatically lower this, e.g. normal logic caps this at 200,000.
+
+    If "PKMN Report Score" is one of your Rainbow Cloud unlocks and this option is set to 0, 
+    it will be overridden to be the default.
+    """
+    display_name = "PKMN Report Score Goal"
+    default = 130
+    range_start = 0
+    range_end = 240
+    special_range_names = {
+        'none': 0,
+        'vanilla': default,
+        'max': range_end
+    }
+
+
+class PokemonReportScoreStep(NamedRange):
+    """
+    If you have a PKMN Report score goal, specifies the step interval (in thousands) at which your checks are placed.
+    For example, if you set your score goal to 100 and this setting to 20, you will have checks at
+    20k, 40k, 60k, 80k, and 100k report score.
+    You will always get a check at your goal regardless of this setting.
+
+    A value of -1 means to use the vanilla report score checks, i.e. 24k, 72.5k, and 130k.
+    """
+    display_name = "PKMN Report Score Step"
+    default = -1
+    range_start = -1
+    range_end = 240
+    special_range_names = {
+        'none': 0,
+        'vanilla': default,
+        'abundant': 10,
+        'common': 30,
+        'rare': 50
+    }
 
 
 class GoalItemNamingScheme(Choice):
@@ -236,108 +388,6 @@ class SecretExits(DefaultOnToggle):
     display_name = "Include secret exits"
 
 
-class DeprecatedPokemonReportPhotoCount(Toggle):
-    """
-    This option is deprecated. Use report_count_goal and report_count_step instead.
-
-    Include the three photo count rewards from Professor Oak as checks. 
-    They are rewarded for having 6, 22, and 40 pictures in your PKMN Report.
-    """
-    display_name = "[Deprecated] PKMN Report Photo Rewards"
-    visibility = Visibility.none
-
-
-class PokemonReportCountGoal(NamedRange):
-    """
-    Adds checks for completing PKMN Report count milestones.
-    This setting specifies the count at which you'll get the final check.
-    """
-    display_name = "PKMN Report Photo Count Goal"
-    default = 40
-    range_start = 0
-    range_end = 63
-    special_range_names = {
-        'none': 0,
-        'vanilla': default,
-        'max': range_end
-    }
-
-
-class PokemonReportCountStep(NamedRange):
-    """
-    If you have a PKMN Report count goal, specifies the step interval at which your checks are placed.
-    For example, if you set your count goal to 50 and this setting to 10, you will have checks at
-    10, 20, 30, 40, and 50 pokemon in the PKMN Report
-    You will always get a check at your goal regardless of this setting.
-
-    A value of -1 means to use the vanilla report count checks, i.e. 6, 22, and 40.
-    """
-    display_name = "PKMN Report Photo Count Step"
-    default = -1
-    range_start = -1
-    range_end = 63
-    special_range_names = {
-        'none': 0,
-        'vanilla': default,
-        'abundant': 5,
-        'common': 10,
-        'rare': 20
-    }
-
-
-class DeprecatedPokemonReportTotalScore(Toggle):
-    """
-    This option is deprecated. Use report_score_goal and report_score_step instead.
-
-    Include the three PKMN Report score checkpoint rewards from Professor Oak as checks. 
-    They are rewarded for having a score of 24,000, 72,500, and 130,000 in your PKMN Report.
-    """
-    display_name = "[Deprecated] PKMN Report Score Rewards"
-    visibility = Visibility.none
-
-
-class PokemonReportScoreGoal(NamedRange):
-    """
-    Adds checks for completing PKMN Report score milestones.
-    This setting specifies the score (in thousands) at which you'll get the final check.
-    Hard logic can make these checks _very_ hard.
-
-    For example, setting this to 125 would grant your final check at 125,000.
-    Some settings automatically lower this, e.g. normal logic caps this at 220,000.
-    """
-    display_name = "PKMN Report Score Goal"
-    default = 130
-    range_start = 0
-    range_end = 250
-    special_range_names = {
-        'none': 0,
-        'vanilla': default,
-        'max': range_end
-    }
-
-
-class PokemonReportScoreStep(NamedRange):
-    """
-    If you have a PKMN Report score goal, specifies the step interval (in thousands) at which your checks are placed.
-    For example, if you set your score goal to 100 and this setting to 20, you will have checks at
-    20k, 40k, 60k, 80k, and 100k report score.
-    You will always get a check at your goal regardless of this setting.
-
-    A value of -1 means to use the vanilla report score checks, i.e. 24k, 72.5k, and 130k.
-    """
-    display_name = "PKMN Report Score Step"
-    default = -1
-    range_start = -1
-    range_end = 250
-    special_range_names = {
-        'none': 0,
-        'vanilla': default,
-        'abundant': 10,
-        'common': 30,
-        'rare': 50
-    }
-
-
 class PoseSanity(Range):
     """
     The number of Pokemon poses to include as checks.
@@ -473,11 +523,11 @@ class CameraInversion(Choice):
 
 @dataclass
 class PokemonSnapOption(PerGameCommonOptions):
-    goal_type: GoalType
+    rainbow_cloud_unlocks: RainbowCloudUnlocks
     good_technique_mew_photo: WonderfulMewRequired
-    signs_required: SignsRequired
+    sign_pictures_required: SignsRequired
     extra_sign_pictures: ExtraSignPictures
-    pokemon_required: PokemonRequired
+    pokemon_pictures_required: PokemonRequired
     extra_pokemon_pictures: ExtraPokemonPictures
     goal_item_names: GoalItemNamingScheme
 
@@ -520,13 +570,17 @@ class PokemonSnapOption(PerGameCommonOptions):
 
 pokemon_snap_option_groups = [
     OptionGroup("Goal Settings", [
-        GoalType,
+        RainbowCloudUnlocks,
         WonderfulMewRequired,
         SignsRequired,
         ExtraSignPictures,
         PokemonRequired,
         ExtraPokemonPictures,
         GoalItemNamingScheme,
+        PokemonReportCountGoal,
+        PokemonReportCountStep,
+        PokemonReportScoreGoal,
+        PokemonReportScoreStep,
     ]),
     OptionGroup("Items", [
         PhotoScoring,
@@ -546,12 +600,6 @@ pokemon_snap_option_groups = [
         PokemonSigns,
         SecretExits,
         PoseSanity,
-    ]),
-    OptionGroup("Checks - Report Score", [
-        PokemonReportCountGoal,
-        PokemonReportCountStep,
-        PokemonReportScoreGoal,
-        PokemonReportScoreStep,
     ]),
     OptionGroup("Checks - Difficulty Settings", [
         IncludeRNGPhotos,

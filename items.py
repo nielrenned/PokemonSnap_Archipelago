@@ -4,7 +4,7 @@ from math import ceil
 from itertools import product
 from typing import NamedTuple
 from .constants import *
-from .options import GoalType, PhotoScoring, PressLToStop, GoalItemNamingScheme, FillerItemNamingScheme, AppleNamingScheme
+from .options import PhotoScoring, PressLToStop, GoalItemNamingScheme, FillerItemNamingScheme, AppleNamingScheme
 
 from BaseClasses import Item
 
@@ -43,7 +43,7 @@ class PokemonSnapItem(Item):
 fragment   = lambda s: f'{s}: Map Fragment'
 unfragment = lambda s: s[:-len(': Map Fragment')]
 
-event_item = lambda name: f'{name}: Event'
+event_item = lambda name: f'+1 Species Photographed ({name})'
 
 key_item_names = {
     VICTORY_ITEM_NAME,
@@ -156,12 +156,8 @@ def build_required_item_pool(world: "PokemonSnapWorld") -> list[PokemonSnapItemD
 
     item_pool.extend(item for item in _all_items if item.name in [DASH_ENGINE, SIGN_DETECTOR, L_TO_STOP])
 
-    pokemon_pic_count = len(ALL_INGAME_POKEMON)
-    sign_pic_count = len(ALL_SIGNS)
-    if world.options.goal_type == GoalType.option_pokemon_pictures:
-        pokemon_pic_count += world.options.extra_pokemon_pictures.value
-    elif world.options.goal_type == GoalType.option_signs:
-        sign_pic_count += world.options.extra_sign_pictures.value
+    pokemon_pic_count = len(ALL_INGAME_POKEMON) + world.options.extra_pokemon_pictures.value
+    sign_pic_count = len(ALL_SIGNS) + world.options.extra_sign_pictures.value
 
     if world.options.goal_item_names == GoalItemNamingScheme.option_specific:
         extra_pokemon_pics = pokemon_pics[:]

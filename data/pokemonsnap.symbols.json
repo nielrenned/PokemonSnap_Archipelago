@@ -84,7 +84,7 @@
       "desc": "The number of Sign Pictures found in the multiworld"
     },
     "gReportCount": {
-      "addr": "0x8040004C",
+      "addr": "0x80400048",
       "type": "u32",
       "access": "rw",
       "desc": "The Report Count recorded by the multiworld"
