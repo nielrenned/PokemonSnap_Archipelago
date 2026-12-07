@@ -143,7 +143,6 @@ class PokemonSnapClient:
         
         all_checks |= {sign_id(i) for i, f in enumerate(sign_flags) if f != 0}
         all_checks |= {secret_exit_id(i) for i in range(6) if (secret_exit_flags & (1 << i)) != 0}
-        all_checks |= {bonus_id(id) for id in all_checks}
 
         # PKMN Report Checks
         pkmn_report = await self.update_pkmn_report(emu, ctx)
@@ -154,6 +153,7 @@ class PokemonSnapClient:
         all_checks |= {report_score_id(a) for a in range(1_000, report_score + 1, 1_000)}
         if report_score >= 72_500: all_checks.add(report_score_id(72_500))
 
+        all_checks |= {bonus_id(id) for id in all_checks}
         await ctx.check_locations(all_checks)
 
     async def update_pkmn_report(self, emu: PokemonSnapGenericEmuClient, ctx: CommonContext):
