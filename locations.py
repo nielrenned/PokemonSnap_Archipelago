@@ -77,7 +77,7 @@ class PokemonSnapLocation(Location):
 wonderful    = lambda name:        f'{name}: Good Technique'
 multiple     = lambda name:        f'{name}: Multiple'
 secret_exit  = lambda level_name:  f'{level_name}: Secret Exit'
-photo_event  = lambda name:        f'{name}: Event'
+photo_event  = lambda name:        f'{name} Photographed'
 bonus        = lambda loc_name:    f'{loc_name} 2'
 report_count_name = lambda count:  f'{count} Pokemon Photographed'
 report_score_name = lambda amount: f'{amount:,} PKMN Report Score'

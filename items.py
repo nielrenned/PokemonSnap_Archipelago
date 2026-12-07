@@ -43,7 +43,7 @@ class PokemonSnapItem(Item):
 fragment   = lambda s: f'{s}: Map Fragment'
 unfragment = lambda s: s[:-len(': Map Fragment')]
 
-event_item = lambda name: f'{name}: Event'
+event_item = lambda name: f'+1 Species Photographed ({name})'
 
 key_item_names = {
     VICTORY_ITEM_NAME,
