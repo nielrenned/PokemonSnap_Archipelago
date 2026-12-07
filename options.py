@@ -34,8 +34,8 @@ class EnhancedOptionSet(OptionSet):
         super().verify(world, player_name, plando_options)
         if not self.value:
             raise OptionError(
-                f"rainbow_cloud_unlocks for {player_name} must include at least one of: "
-                f"{', '.join(sorted(self._valid_keys))}")
+                f"'{self.display_name}' for '{player_name}' must include at least one of: " + ', '.join(sorted(self.valid_keys))
+            )
 
 
 class RainbowCloudUnlocks(EnhancedOptionSet):
@@ -55,6 +55,7 @@ class RainbowCloudUnlocks(EnhancedOptionSet):
 
     default = [POKEMON_PICTURES]
     valid_keys = [POKEMON_PICTURES, SIGN_PICTURES, PKMN_REPORT_SCORE, PKMN_REPORT_COUNT]
+    display_name = "Rainbow Cloud Unlocks"
 
 
 class WonderfulMewRequired(Toggle):
