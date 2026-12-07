@@ -36,10 +36,12 @@ LEVEL_ID = _addr("symbols", "gLevelID")
 
 POKEMON_PIC_COUNT  = _addr("symbols", "gPokemonPicCount")
 SIGN_PIC_COUNT     = _addr("symbols", "gSignPicCount")
+REPORT_COUNT_TOTAL = _addr("symbols", "gReportCount")
 REPORT_SCORE_TOTAL = _addr("symbols", "gReportScore")
 
 POKEMON_PIC_GOAL  = _addr("symbols", "gPokemonPicGoal")
 SIGN_PIC_GOAL     = _addr("symbols", "gSignPicGoal")
+REPORT_COUNT_GOAL = _addr("symbols", "gReportCountGoal")
 REPORT_SCORE_GOAL = _addr("symbols", "gReportScoreGoal")
 
 # Camera inversion constants from the ROM

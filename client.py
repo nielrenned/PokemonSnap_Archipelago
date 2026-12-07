@@ -333,7 +333,9 @@ class PokemonSnapClient:
             camera_inversion_flags = self.camera_inversion | addr.CAMERA_INVERSION_REQUEST_FLAG
 
         REPORT_KEY = f'POKEMON_SNAP_PKMN_REPORT_{ctx.team}_{ctx.slot}'
-        report_score = sum(report_data['score'] for report_data in ctx.stored_data.get(REPORT_KEY, {}).values())
+        pkmn_report = ctx.stored_data.get(REPORT_KEY, {})
+        report_count = sum(1 for value in pkmn_report.values() if value['score'] > 0)
+        report_score = sum(value['score'] for value in pkmn_report.values())
 
         await emu.write(ctx, [
             (addr.CAN_USE_MASK, [can_use_mask], "u32"),
@@ -343,11 +345,12 @@ class PokemonSnapClient:
             (addr.CAMERA_INVERSION, [camera_inversion_flags], "u32"),
             (addr.POKEMON_PIC_COUNT, [pokemon_pic_count], "u32"),
             (addr.SIGN_PIC_COUNT, [sign_pic_count], "u32"),
+            (addr.POKEMON_PIC_GOAL, [ctx.slot_data['pokemon_required']], "u32"),
+            (addr.SIGN_PIC_GOAL, [ctx.slot_data['signs_required']], "u32"),
+            (addr.REPORT_COUNT_TOTAL, [report_count], "u32"),
+            (addr.REPORT_COUNT_GOAL, [ctx.slot_data['report_count_goal']], "u32"),
             (addr.REPORT_SCORE_TOTAL, [report_score], "u32"),
-            (addr.POKEMON_PIC_GOAL, [ctx.slot_data['pokemon_required'] if ctx.slot_data['goal_type'] == GoalType.option_pokemon_pictures else 0], "u32"),
-            (addr.SIGN_PIC_GOAL, [ctx.slot_data['signs_required'] if ctx.slot_data['goal_type'] == GoalType.option_signs else 0], "u32"),
-            (addr.REPORT_SCORE_GOAL, [0], "u32"),
-            # (addr.REPORT_SCORE_GOAL, [ctx.slot_data['report_score_required'] if ctx.slot_data['goal_type'] == GoalType.option_signs.value else 0], "u32"),
+            (addr.REPORT_SCORE_GOAL, [ctx.slot_data['report_score_goal'] * 1000], "u32"),
         ])
     
     def append_photo_log(self, record: dict) -> None:
