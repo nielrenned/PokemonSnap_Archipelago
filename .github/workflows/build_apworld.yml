@@ -22,8 +22,6 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Clear worlds folder
-        run: find Archipelago/worlds/ -mindepth 1 -maxdepth 1 -type d ! -name generic -exec rm -rf {} +
       - name: Checkout Pokemon Snap
         uses: actions/checkout@v7
         with:
@@ -37,7 +35,7 @@ jobs:
       - name: Run tests
         run: |
           cd Archipelago
-          python -m pytest worlds/pokemon_snap/test
+          AP_TEST_WORLDS=pokemon_snap pytest test/general test/multiworld worlds/pokemon_snap
       - name: Build .apworld
         run: |
           cd Archipelago
