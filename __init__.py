@@ -4,7 +4,7 @@ from typing import ClassVar, Any
 
 from BaseClasses import MultiWorld, Region, Entrance, Tutorial, ItemClassification
 from NetUtils import MultiData
-from Options import OptionError
+from Options import Option, OptionError
 from worlds.AutoWorld import World, WebWorld
 from worlds.LauncherComponents import Component, SuffixIdentifier, Type, components, launch_subprocess, icon_paths
 from .constants import *
@@ -89,11 +89,6 @@ class PokemonSnapWorld(World):
         self.enabled_report_count_checks = set()
 
     def generate_early(self):
-        # Universal Tracker: use the options the server actually rolled (e.g. _Random)
-        passthrough = getattr(self.multiworld, "re_gen_passthrough", {}).get(self.game)
-        if passthrough:
-            self.options.rainbow_cloud_unlocks.value = set(passthrough["rainbow_cloud_unlocks"])
-
         # Deprecated options
         if self.options.hard_checks:
             self.options.include_hard_photos.value = True
@@ -121,6 +116,15 @@ class PokemonSnapWorld(World):
             self.options.sign_pictures_required.value = SignsRequired.default
         if not self.options.hard_logic:
             self.options.report_score_goal.value = min(self.options.report_score_goal.value, 200) # Cap score goal for "normal" logic
+
+        # Universal Tracker: use the options the server actually rolled
+        passthrough = getattr(self.multiworld, "re_gen_passthrough", {}).get(self.game)
+        if passthrough:
+            for name, value in passthrough.items():
+                option = getattr(self.options, name, None)
+                if not isinstance(option, Option):
+                    continue  # slot data that isn't an option, e.g. posesanity_poses
+                option.value = set(value) if isinstance(option.value, (set, frozenset)) else value
 
         self.enabled_location_categories = {
             PokemonSnapLocationCategory.NORMAL_PHOTO,
@@ -382,7 +386,7 @@ class PokemonSnapWorld(World):
             "include_rng_photos", "include_rng_poses", "include_hard_photos", "include_hard_poses", "hard_logic",
             "left_bumper_to_start_stop", "camera_inversion",
             "starting_film", "film_upgrade_amount", "maximum_film", 
-            "map_fragments", "per_course_items", "posesanity"
+            "map_fragments", "per_course_items", "posesanity", "special_poses", "start_with_dash_engine"
         )
 
         options_dict['posesanity_poses'] = [location.id for location in self.enabled_regular_poses]
