@@ -7,10 +7,9 @@ from NetUtils import MultiData
 from Options import OptionError
 from worlds.AutoWorld import World, WebWorld
 from worlds.LauncherComponents import Component, SuffixIdentifier, Type, components, launch_subprocess, icon_paths
-from math import ceil
 from .constants import *
 from .items import PokemonSnapItem, PokemonSnapItemCategory, key_item_names, useful_item_names, \
-    _all_items, build_item_pool, build_required_item_pool, PokemonSnapItemData, item_dictionary, event_item, \
+    _all_items, build_item_pool, build_required_item_pool, PokemonSnapItemData, event_item, \
     POKEMON_PIC_NAMES, SIGN_PIC_NAMES, POKEMON_EVENT_NAMES
 from .locations import PokemonSnapLocation, PokemonSnapLocationCategory, \
     location_tables, bonus, wonderful, photo_event, goal_event, report_score_name, report_count_name, \
@@ -295,47 +294,20 @@ class PokemonSnapWorld(World):
 
     def create_items(self):
         item_pool = build_item_pool(self)
-        self.multiworld.itempool.extend(
-            self.create_item(item.name) for item in item_pool 
-            if item.name not in ({FILM_UPGRADE} | POKEMON_PIC_NAMES | SIGN_PIC_NAMES)
-        )
-
-        # For Film Upgrades, Pokemon Pics, and Sign Pics, we need to upgrade some of the
-        # items to "progression" instead of "useful" so that the world is completable.
-        # But classifying every one of these items as "progression" can lead to fill
-        # errors, so we'll only include the minimum amount necessary.
-
-        # Add the pokemon pictures
-        pokemon_pics = [item for item in item_pool if item.name in POKEMON_PIC_NAMES]
-        self.random.shuffle(pokemon_pics)
-        for i, item in enumerate(pokemon_pics):
-            item_class = ItemClassification.useful
-            if RainbowCloudUnlocks.POKEMON_PICTURES in self.options.rainbow_cloud_unlocks.value and i < self.options.pokemon_pictures_required.value:
-                item_class = ItemClassification.progression
-            self.multiworld.itempool.append(self.create_classified_item(item.name, item_class))
-
-        # Add the sign pictures
-        sign_pics = [item for item in item_pool if item.name in SIGN_PIC_NAMES]
-        self.random.shuffle(sign_pics)
-        for i, item in enumerate(sign_pics):
-            item_class = ItemClassification.useful
-            if RainbowCloudUnlocks.SIGN_PICTURES in self.options.rainbow_cloud_unlocks.value and i < self.options.sign_pictures_required.value:
-                item_class = ItemClassification.progression
-            self.multiworld.itempool.append(self.create_classified_item(item.name, item_class))
-
-        # Add the film upgrades
-        film_upgrade_count = item_pool.count(item_dictionary[FILM_UPGRADE])
-        min_film = min(10 if self.options.hard_logic else 15, self.options.maximum_film)
-        required_progressive = max(0, ceil((min_film - self.options.starting_film) / self.options.film_upgrade_amount))
-        self.multiworld.itempool.extend(
-            self.create_classified_item(FILM_UPGRADE, ItemClassification.progression_skip_balancing)
-            for _ in range(required_progressive))
-        self.multiworld.itempool.extend(
-            self.create_classified_item(FILM_UPGRADE, ItemClassification.useful)
-            for _ in range(film_upgrade_count - required_progressive))
+        self.multiworld.itempool.extend(self.create_item(item.name) for item in item_pool)
 
     def create_item(self, name: str) -> PokemonSnapItem:
-        if name in key_item_names:
+        # Logic counts every Film Capacity Upgrade, and every picture whose Rainbow Cloud unlock is on,
+        # so every copy is progression. Universal Tracker counts every copy the player receives, and
+        # it has to agree with the server's logic, which only counts progression items.
+        if name == FILM_UPGRADE:
+            return self.create_classified_item(name, ItemClassification.progression_skip_balancing)
+        elif (
+            (name in POKEMON_PIC_NAMES and RainbowCloudUnlocks.POKEMON_PICTURES in self.options.rainbow_cloud_unlocks.value) or
+            (name in SIGN_PIC_NAMES and RainbowCloudUnlocks.SIGN_PICTURES in self.options.rainbow_cloud_unlocks.value)
+        ):
+            return self.create_classified_item(name, ItemClassification.progression)
+        elif name in key_item_names:
             return self.create_classified_item(name, ItemClassification.progression)
         elif name in useful_item_names:
             return self.create_classified_item(name, ItemClassification.useful)
@@ -350,16 +322,6 @@ class PokemonSnapWorld(World):
             return self.random.choice(items.filler_item_names)
         else:
             return SIMPLE_TRASH_ITEM_NAME
-
-    def collect_item(self, state, item, remove=False):
-        # This helps with Universal Tracker Go Mode / available location detection.
-        if (
-            (item.name in POKEMON_PIC_NAMES and RainbowCloudUnlocks.POKEMON_PICTURES in self.options.rainbow_cloud_unlocks.value) or
-            (item.name in SIGN_PIC_NAMES and RainbowCloudUnlocks.SIGN_PICTURES in self.options.rainbow_cloud_unlocks.value) or
-            item.name == FILM_UPGRADE
-        ):
-            return item.name
-        return super().collect_item(state, item, remove)
 
     def collect(self, state, item):
         changed = super().collect(state, item)
