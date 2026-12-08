@@ -35,14 +35,17 @@
 
 **Solution: Troubleshoot your emulator**
 
-This likely isn't related to the AP and is an issue with Project 64. 
+This likely isn't related to the AP and is an issue with your emulator. 
 Confirm by attempting to submit photos in your base ROM. The following steps have all been known to help:
 
+#### If you're on BizHawk
+- Change your "Active Video Plugin" to Angrylion. If you have performance issues with this, try using Project64.
+
+#### If you're on Project64
  - Ensure you are using Project64 `3.0.x` NOT `4.0`
  - Swap to a different graphics plugin. Both the [angrylion-plus](https://github.com/ata4/angrylion-rdp-plus/releases) and [Parallel RDP Plugin](https://github.com/ariahiro64/pj64-parallelrdp/releases/tag/1.4) have been reported to work with Parallel having better performance.
 
 <img width="666" height="511" alt="image" src="https://github.com/user-attachments/assets/cbc57f23-8ae3-46bc-a49e-cb075f9065ee" />
-
 
 ---
 
@@ -142,7 +145,9 @@ Dash and Snap at the same time! This wasn't required in the base game but is nee
 The locations below default to using "soft logic" in a normal playthrough, but can actually be photographed
 with fewer items. Some of them are quite difficult, and have had the soft logic applied to keep the randomizer fun.
 
-The soft and hard logic requirements are listed below.
+Soft logic reduces the PKMN Report challenge, and caps the maximum score at 200,000.
+
+The soft and hard logic requirements for photos are listed below.
 
 | | Soft Logic | Hard Logic |
 |---|---|---|

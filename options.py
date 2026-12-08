@@ -41,11 +41,14 @@ class EnhancedOptionSet(OptionSet):
 class RainbowCloudUnlocks(EnhancedOptionSet):
     """
     Select one or more goals to unlock Rainbow Cloud. Then submit a picture of Mew to beat the game.
+    You must complete ALL the goals you select.
 
     - Pokemon Pictures: Find the number of Pokemon Pictures specified by the pokemon_pictures_required option (in the multiworld).
     - Sign Pictures: Find the number of Sign Pictures specified by the sign_pictures_required option (in the multiworld).
     - PKMN Report Count: Photograph the number of Pokemon specified by the report_count_goal option.
     - PKMN Report Score: Reach the report score total specified by report_score_goal option.
+
+    Use `random` for one random goal. Use _Random for a random combination. Use _All for all goals.
     """
 
     POKEMON_PICTURES = "Pokemon Pictures"
@@ -471,6 +474,7 @@ class UseHardLogic(Toggle):
     Enable hard logic.
     
     This puts more checks in-logic earlier, with potentially much more difficult requirements. 
+    This also makes the PKMN Report score checks *much* more difficult
     Only enable this option if you are experienced and want a challenge.
     """
     display_name = "Hard logic"

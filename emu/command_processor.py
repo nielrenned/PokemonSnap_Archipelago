@@ -41,6 +41,7 @@ class PokemonSnapGenericCommandProcessor(ClientCommandProcessor):
         """Hints which Pokemon scores can be improved by the most amount."""
         if not count.isdigit():
             logger.info('Usage /score_hints [count]')
+            return
         if (client := self._get_client()) is not None:
             improvements = list(filter(lambda t: t[1] > 0, sorted(client.get_photo_hints(self.ctx), key=lambda t: -t[1])))
             for pokemon, score in improvements[:int(count)]:
